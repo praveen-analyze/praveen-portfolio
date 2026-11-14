@@ -36,7 +36,7 @@ const base =
 const variants = {
   ink: 'bg-ink text-paper hover:bg-accent',
   accent: 'bg-accent text-paper hover:bg-ink',
-  paper: 'bg-paper text-ink hover:bg-ink hover:text-paper',
+  paper: 'bg-paper text-ink hover:bg-accent hover:text-paper',
   line: 'border border-rule-strong text-ink hover:border-ink hover:bg-ink hover:text-paper',
   'line-inv': 'border border-paper/40 text-paper hover:bg-paper hover:text-ink',
   disabled: 'border border-dashed border-rule-strong text-graphite cursor-not-allowed',

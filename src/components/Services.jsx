@@ -39,7 +39,7 @@ export default function Services() {
                 <span className="meta tabular text-graphite transition-colors duration-300 group-hover:text-accent group-focus:text-accent lg:col-span-1">{pad(i + 1)}</span>
                 <h3
                   data-svc-title
-                  className="font-display text-[clamp(2rem,5.4vw,5.75rem)] leading-[0.9] font-extrabold tracking-[-0.05em] transition-[color,font-stretch] duration-500 ease-[var(--ease-out-expo)] [font-stretch:75%] group-hover:text-accent group-focus:text-accent lg:col-span-9 [@media(hover:hover)]:group-hover:[font-stretch:92%]"
+                  className="font-display text-[clamp(2rem,5.4vw,5.75rem)] leading-[0.9] font-extrabold tracking-[-0.05em] transition-[color,font-stretch] duration-500 ease-[var(--ease-out-expo)] [font-stretch:75%] group-hover:text-accent group-focus:text-accent lg:col-span-9 group-hover:italic group-focus:italic"
                 >
                   {s.title}
                 </h3>

@@ -30,7 +30,7 @@ function validate(v) {
 }
 const empty = { name: '', email: '', subject: '', message: '' }
 
-/** Giant heading whose letters thicken and widen near the cursor (variable font axes). */
+/** Giant heading whose letters turn italic and drift toward the cursor (desktop only). */
 function ReactiveHeading({ text }) {
   const ref = useRef(null)
   const raf = useRef(0)
@@ -41,15 +41,16 @@ function ReactiveHeading({ text }) {
       ref.current?.querySelectorAll('[data-ch]').forEach((ch) => {
         const r = ch.getBoundingClientRect()
         const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2))
-        const t = Math.max(0, 1 - d / 320)
-        ch.style.fontWeight = String(Math.round(500 + t * 300))
-        ch.style.fontStretch = `${Math.round(75 + t * 25)}%`
+        const t = Math.max(0, 1 - d / 300)
+        // Instrument Serif has no variable axes: letters near the cursor turn italic and lean toward it
+        ch.style.fontStyle = t > 0.35 ? 'italic' : ''
+        ch.style.transform = t > 0 ? `translate(${((e.clientX - (r.left + r.width / 2)) * t * 0.12).toFixed(1)}px, ${((e.clientY - (r.top + r.height / 2)) * t * 0.12).toFixed(1)}px)` : ''
       })
     })
   }
   const reset = () => ref.current?.querySelectorAll('[data-ch]').forEach((ch) => {
-    ch.style.fontWeight = ''
-    ch.style.fontStretch = ''
+    ch.style.fontStyle = ''
+    ch.style.transform = ''
   })
   return (
     <h2
@@ -63,7 +64,7 @@ function ReactiveHeading({ text }) {
       {text.split(' ').map((word, wi) => (
         <span key={wi} aria-hidden data-word className="inline-block whitespace-nowrap">
           {[...word].map((c, ci) => (
-            <span key={ci} data-ch className="inline-block transition-[font-weight,font-stretch] duration-300 ease-out">
+            <span key={ci} data-ch className="inline-block transition-transform duration-500 ease-[var(--ease-out-expo)]">
               {c}
             </span>
           ))}
@@ -239,7 +240,7 @@ export default function Contact() {
                 )}
                 {status === 'error' && (
                   <m.div key="err" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={statusBox}>
-                    <CircleAlert size={20} aria-hidden className="mt-0.5 shrink-0 text-[#b3261e]" />
+                    <CircleAlert size={20} aria-hidden className="mt-0.5 shrink-0 text-accent" />
                     <p>
                       Your message couldn't be sent. Please check your connection and try again
                       {mailto ? (

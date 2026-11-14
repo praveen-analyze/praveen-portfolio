@@ -7,7 +7,7 @@ const preloadFonts = () => ({
   name: 'preload-fonts',
   transformIndexHtml(html, ctx) {
     if (!ctx.bundle) return html
-    const files = Object.keys(ctx.bundle).filter((f) => /(bricolage-grotesque-latin-standard|geist-latin-wght)-normal.*\.woff2$/.test(f))
+    const files = Object.keys(ctx.bundle).filter((f) => /(instrument-serif-latin-400-normal|figtree-latin-wght-normal).*\.woff2$/.test(f))
     const tags = files.map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin>`).join('\n    ')
     return html.replace('</title>', `</title>\n    ${tags}`)
   },

@@ -3,51 +3,71 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 
 /**
- * Signature 3D element: a stack of wireframe "browser window" planes.
- * Procedural geometry only (no models, no HDRI). frameloop="demand": a frame is
- * rendered only when scroll progress or the pointer changes, and lerping
- * continues just until it settles. Nothing renders while the hero is off-screen.
+ * Night Studio signature: a faceted, slightly distorted icosahedron lit by an
+ * orange rim light. As the hero scrolls away it dissolves into a point field.
+ * Procedural only (no models, no HDRI). frameloop="demand": frames render only
+ * while scroll progress or the pointer is changing, and never while off-screen.
  *
- * Props: progress = { current: 0..1 } (hero → about scroll), visible = { current: bool }
+ * Props: progress = { current: 0..1 }, visible = { current: bool }
  */
-const INK = new THREE.Color('#111111')
-const ACCENT = new THREE.Color('#2b2bff')
-const W = 3.2
-const H = 2.1
-const COUNT = 6
+const BONE = '#ede8df'
+const ORANGE = '#ff5a1f'
 
-function makeWindowGeometry() {
-  // outline + title bar + content blocks, all as line segments
-  const pts = []
-  const rect = (x0, y0, x1, y1) => {
-    pts.push(x0, y0, 0, x1, y0, 0, x1, y0, 0, x1, y1, 0, x1, y1, 0, x0, y1, 0, x0, y1, 0, x0, y0, 0)
-  }
-  const line = (x0, y0, x1, y1) => pts.push(x0, y0, 0, x1, y1, 0)
-  const hw = W / 2
-  const hh = H / 2
-  rect(-hw, -hh, hw, hh)
-  line(-hw, hh - 0.22, hw, hh - 0.22) // title bar
-  for (let i = 0; i < 3; i++) rect(-hw + 0.12 + i * 0.14, hh - 0.15, -hw + 0.2 + i * 0.14, hh - 0.07) // dots
-  rect(-hw + 0.9, hh - 0.16, hw - 0.9, hh - 0.06) // address bar
-  rect(-hw + 0.22, hh - 0.95, hw * 0.2, hh - 0.4) // hero block
-  rect(hw * 0.32, hh - 0.95, hw - 0.22, hh - 0.4) // image block
-  for (let i = 0; i < 3; i++) line(-hw + 0.22, -0.2 - i * 0.2, hw * (0.6 - i * 0.25), -0.2 - i * 0.2) // text lines
-  rect(-hw + 0.22, -hh + 0.2, -hw + 0.9, -hh + 0.42) // button
-  const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
-  return g
+// deterministic pseudo-random so the shape is identical on every load
+const rand = (i) => {
+  const x = Math.sin(i * 127.1 + 311.7) * 43758.5453
+  return x - Math.floor(x)
 }
 
-function Stack({ progress, visible }) {
-  const group = useRef()
-  const items = useRef([])
-  const { invalidate, size } = useThree()
-  const lineGeo = useMemo(makeWindowGeometry, [])
-  const planeGeo = useMemo(() => new THREE.PlaneGeometry(W, H), [])
-  const pointer = useRef({ x: 0, y: 0 })
-  const cur = useRef({ p: 0, x: 0, y: 0 })
+function useShapes() {
+  return useMemo(() => {
+    // distorted faceted body
+    const body = new THREE.IcosahedronGeometry(1.55, 1)
+    const pos = body.attributes.position
+    const v = new THREE.Vector3()
+    const seen = new Map()
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i)
+      const key = `${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}`
+      if (!seen.has(key)) seen.set(key, 1 + (rand(seen.size) - 0.5) * 0.28) // shared vertices move together
+      v.multiplyScalar(seen.get(key))
+      pos.setXYZ(i, v.x, v.y, v.z)
+    }
+    body.computeVertexNormals()
+    const edges = new THREE.EdgesGeometry(body, 1)
 
-  useEffect(() => () => { lineGeo.dispose(); planeGeo.dispose() }, [lineGeo, planeGeo])
+    // point field sampled from a denser sphere
+    const dense = new THREE.IcosahedronGeometry(1.55, 9)
+    const dp = dense.attributes.position
+    const count = dp.count
+    const base = new Float32Array(count * 3)
+    const dir = new Float32Array(count * 3)
+    for (let i = 0; i < count; i++) {
+      base[i * 3] = dp.getX(i)
+      base[i * 3 + 1] = dp.getY(i)
+      base[i * 3 + 2] = dp.getZ(i)
+      dir[i * 3] = rand(i * 3) - 0.5
+      dir[i * 3 + 1] = rand(i * 3 + 1) - 0.5
+      dir[i * 3 + 2] = rand(i * 3 + 2) - 0.5
+    }
+    dense.dispose()
+    const points = new THREE.BufferGeometry()
+    points.setAttribute('position', new THREE.BufferAttribute(base.slice(), 3))
+    return { body, edges, points, base, dir, count }
+  }, [])
+}
+
+function Ico({ progress, visible }) {
+  const group = useRef()
+  const meshMat = useRef()
+  const edgeMat = useRef()
+  const pointMat = useRef()
+  const { invalidate, size } = useThree()
+  const { body, edges, points, base, dir, count } = useShapes()
+  const pointer = useRef({ x: 0, y: 0 })
+  const cur = useRef({ p: -1, x: 0, y: 0 })
+
+  useEffect(() => () => [body, edges, points].forEach((g) => g.dispose()), [body, edges, points])
 
   useEffect(() => {
     const onMove = (e) => {
@@ -68,46 +88,53 @@ function Stack({ progress, visible }) {
   useFrame(() => {
     if (!visible.current) return
     const c = cur.current
-    const k = 0.09
-    c.p += (progress.current - c.p) * k
+    const k = 0.085
+    const target = progress.current
+    const first = c.p < 0
+    c.p = first ? target : c.p + (target - c.p) * k
     c.x += (pointer.current.x - c.x) * k
     c.y += (pointer.current.y - c.y) * k
     const p = c.p
+
     const g = group.current
-    // fan out in depth and turn as the hero scrolls away
-    g.rotation.y = -0.55 + p * 1.1 + c.x * 0.18
-    g.rotation.x = 0.32 - p * 0.25 + c.y * 0.1
-    g.position.x = (size.width < 1280 ? 0.6 : 1.1) - p * 1.4
-    g.scale.setScalar(1 + p * 0.25)
-    items.current.forEach((m, i) => {
-      if (!m) return
-      const spread = 0.28 + p * 0.95
-      m.position.z = (i - COUNT / 2) * spread
-      m.position.y = (i - COUNT / 2) * (0.08 + p * 0.12)
-      m.position.x = (i - COUNT / 2) * p * 0.18
-    })
-    const settled =
-      Math.abs(progress.current - c.p) < 0.0005 &&
-      Math.abs(pointer.current.x - c.x) < 0.001 &&
-      Math.abs(pointer.current.y - c.y) < 0.001
+    g.rotation.y = 0.6 + p * 2.2 + c.x * 0.35
+    g.rotation.x = 0.25 + p * 0.8 + c.y * 0.2
+    g.position.x = (size.width < 1280 ? 0.4 : 0.9) - p * 1.1
+    g.scale.setScalar(1 + p * 0.35)
+
+    // solid fades out as the cloud disperses
+    const solid = THREE.MathUtils.clamp(1 - p * 1.6, 0, 1)
+    meshMat.current.opacity = solid
+    meshMat.current.visible = solid > 0.01
+    edgeMat.current.opacity = 0.22 + (1 - solid) * 0.1
+    pointMat.current.opacity = THREE.MathUtils.clamp(p * 2.2, 0, 0.9)
+
+    const attr = points.attributes.position
+    const arr = attr.array
+    const spread = p * 2.6
+    for (let i = 0; i < count; i++) {
+      const j = i * 3
+      arr[j] = base[j] * (1 + p * 0.6) + dir[j] * spread
+      arr[j + 1] = base[j + 1] * (1 + p * 0.6) + dir[j + 1] * spread
+      arr[j + 2] = base[j + 2] * (1 + p * 0.6) + dir[j + 2] * spread
+    }
+    attr.needsUpdate = true
+
+    const settled = Math.abs(target - c.p) < 0.0005 && Math.abs(pointer.current.x - c.x) < 0.001 && Math.abs(pointer.current.y - c.y) < 0.001
     if (!settled) invalidate()
   })
 
   return (
     <group ref={group}>
-      {Array.from({ length: COUNT }, (_, i) => {
-        const front = i === COUNT - 1
-        return (
-          <group key={i} ref={(el) => (items.current[i] = el)}>
-            <mesh geometry={planeGeo}>
-              <meshBasicMaterial color={front ? '#ffffff' : '#f6f4ef'} transparent opacity={front ? 0.92 : 0.55} depthWrite={false} side={THREE.DoubleSide} />
-            </mesh>
-            <lineSegments geometry={lineGeo} position-z={0.001}>
-              <lineBasicMaterial color={i === 2 ? ACCENT : INK} transparent opacity={front || i === 2 ? 1 : 0.45} />
-            </lineSegments>
-          </group>
-        )
-      })}
+      <mesh geometry={body}>
+        <meshStandardMaterial ref={meshMat} color="#24211d" roughness={0.38} metalness={0.15} flatShading transparent />
+      </mesh>
+      <lineSegments geometry={edges}>
+        <lineBasicMaterial ref={edgeMat} color={BONE} transparent opacity={0.22} />
+      </lineSegments>
+      <points geometry={points}>
+        <pointsMaterial ref={pointMat} color={BONE} size={0.022} sizeAttenuation transparent opacity={0} depthWrite={false} />
+      </points>
     </group>
   )
 }
@@ -117,12 +144,16 @@ export default function HeroScene({ progress, visible }) {
     <Canvas
       dpr={[1, 1.75]}
       frameloop="demand"
-      camera={{ position: [0, 0, 7.5], fov: 38 }}
+      camera={{ position: [0, 0, 6.2], fov: 40 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       aria-hidden
     >
-      <Stack progress={progress} visible={visible} />
+      <ambientLight intensity={0.35} />
+      <directionalLight position={[3, 4, 5]} intensity={1.1} color="#fff3e6" />
+      <directionalLight position={[-4, -1, -3]} intensity={3.2} color={ORANGE} />
+      <pointLight position={[-2.5, 2, 1.5]} intensity={6} distance={8} color={ORANGE} />
+      <Ico progress={progress} visible={visible} />
     </Canvas>
   )
 }

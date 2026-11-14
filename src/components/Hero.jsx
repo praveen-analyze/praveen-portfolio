@@ -8,7 +8,7 @@ import { handleAnchorClick } from '../hooks/useSmoothScroll'
 import { gsap, SplitText, useGSAP, MQ } from '../motion/gsap'
 
 // Presentation only: how the brief's heading breaks into display lines.
-// Words come straight from hero.heading; "Actually" is set in outline.
+// Words come straight from hero.heading; "Actually" is set in the orange italic.
 const LINE_BREAKS = [2, 1, 2, 1]
 function headingLines(text) {
   const words = text.split(' ')
@@ -88,14 +88,14 @@ export default function Hero({ entered }) {
           id="hero-heading"
           ref={h1}
           aria-label={hero.heading}
-          className="relative mt-[clamp(1.5rem,4vh,3.5rem)] text-[length:var(--text-mega)] leading-[0.84] font-extrabold tracking-[-0.055em] [font-stretch:75%]"
+          className="relative mt-[clamp(1.5rem,4vh,3.5rem)] text-[length:var(--text-mega)] leading-[0.88] tracking-[-0.03em]"
         >
           {lines.map((words, i) => (
             <span key={i} data-line aria-hidden className={`block ${indent[i]}`}>
               {words.map((w, j) => (
                 <span key={j}>
                   {j > 0 && ' '}
-                  {w === 'Actually' ? <span className="outline-type font-bold text-accent">{w}</span> : w}
+                  {w === 'Actually' ? <em className="pr-[0.06em] text-accent italic">{w}</em> : w}
                 </span>
               ))}
             </span>

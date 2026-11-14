@@ -38,7 +38,7 @@ export default function WaterTankPreview({ project }) {
               </span>
             ))}
           </div>
-          <div className="rounded border border-rule bg-white/60 p-2.5 sm:p-3">
+          <div className="rounded border border-rule bg-paper-2 p-2.5 sm:p-3">
             <div className="mb-2 h-2 w-1/3 rounded bg-ink/15" />
             <ol className="grid grid-cols-7 gap-1">
               {steps.map((s, i) => (
@@ -49,7 +49,7 @@ export default function WaterTankPreview({ project }) {
               ))}
             </ol>
           </div>
-          <div className="flex flex-1 flex-col gap-1.5 overflow-hidden rounded border border-rule bg-white/60 p-2.5">
+          <div className="flex flex-1 flex-col gap-1.5 overflow-hidden rounded border border-rule bg-paper-2 p-2.5">
             {[0, 2, 3, 6].map((si, i) => (
               <div key={si} className="flex items-center gap-2 rounded border border-rule px-2 py-1.5">
                 <span className="size-4 shrink-0 rounded bg-ink/10" />

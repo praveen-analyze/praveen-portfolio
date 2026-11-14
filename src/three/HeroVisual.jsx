@@ -25,33 +25,54 @@ class SceneBoundary extends Component {
   }
 }
 
-/** Static drawing of the same stacked browser windows: mobile, reduced motion, no WebGL, and loading state. */
-export function StackFallback({ className = '' }) {
-  const wins = [0, 1, 2, 3, 4, 5]
+// Static line drawing of the same distorted icosahedron (computed once at module load):
+// used on mobile, for reduced motion, without WebGL, and while the 3D chunk loads.
+const ICO = (() => {
+  const t = (1 + Math.sqrt(5)) / 2
+  const raw = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]]
+  const jitter = [1.06, 0.94, 1.02, 0.97, 1.1, 0.95, 1.0, 1.08, 0.93, 1.04, 0.98, 1.05]
+  const ay = 0.75
+  const ax = 0.42
+  const pts = raw.map(([x0, y0, z0], i) => {
+    const n = Math.hypot(x0, y0, z0) / jitter[i]
+    const [x, y, z] = [x0 / n, y0 / n, z0 / n]
+    const x1 = x * Math.cos(ay) + z * Math.sin(ay)
+    const z1 = -x * Math.sin(ay) + z * Math.cos(ay)
+    const y1 = y * Math.cos(ax) - z1 * Math.sin(ax)
+    const z2 = y * Math.sin(ax) + z1 * Math.cos(ax)
+    return [200 + x1 * 140, 200 - y1 * 140, z2]
+  })
+  const edges = []
+  for (let i = 0; i < 12; i++)
+    for (let j = i + 1; j < 12; j++) {
+      const d = Math.hypot(raw[i][0] - raw[j][0], raw[i][1] - raw[j][1], raw[i][2] - raw[j][2])
+      if (Math.abs(d - 2) < 0.01) edges.push([i, j])
+    }
+  return { pts, edges }
+})()
+
+export function IcoFallback({ className = '' }) {
+  const { pts, edges } = ICO
   return (
-    <svg viewBox="0 0 420 340" className={className} aria-hidden fill="none">
-      {wins.map((i) => {
-        const x = 40 + i * 22
-        const y = 150 - i * 22
-        const accent = i === 2
+    <svg viewBox="0 0 400 400" className={className} aria-hidden fill="none" data-fallback="ico">
+      {edges.map(([a, b], k) => {
+        const front = pts[a][2] + pts[b][2] > 0
         return (
-          <g key={i} transform={`translate(${x} ${y}) skewY(-8)`} opacity={i === 5 || accent ? 1 : 0.5}>
-            <rect width="230" height="150" fill={i === 5 ? '#ffffff' : '#f6f4ef'} fillOpacity={i === 5 ? 0.95 : 0.6} stroke={accent ? '#2b2bff' : '#111'} strokeWidth="1.2" />
-            <line x1="0" y1="16" x2="230" y2="16" stroke={accent ? '#2b2bff' : '#111'} />
-            <rect x="60" y="5" width="110" height="7" stroke={accent ? '#2b2bff' : '#111'} strokeWidth="0.8" />
-            {i === 5 && (
-              <g stroke="#111" strokeWidth="1">
-                <rect x="14" y="30" width="90" height="38" />
-                <rect x="118" y="30" width="98" height="38" />
-                <line x1="14" y1="88" x2="170" y2="88" />
-                <line x1="14" y1="102" x2="130" y2="102" />
-                <line x1="14" y1="116" x2="90" y2="116" />
-                <rect x="14" y="128" width="46" height="12" fill="#2b2bff" stroke="none" />
-              </g>
-            )}
-          </g>
+          <line
+            key={k}
+            x1={pts[a][0].toFixed(1)}
+            y1={pts[a][1].toFixed(1)}
+            x2={pts[b][0].toFixed(1)}
+            y2={pts[b][1].toFixed(1)}
+            stroke={k % 7 === 0 ? '#ff5a1f' : '#ede8df'}
+            strokeOpacity={front ? 0.75 : 0.22}
+            strokeWidth={front ? 1.2 : 0.8}
+          />
         )
       })}
+      {pts.map(([x, y, z], i) => (
+        <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={z > 0 ? 2.2 : 1.4} fill={i === 4 ? '#ff5a1f' : '#ede8df'} fillOpacity={z > 0 ? 0.9 : 0.35} />
+      ))}
     </svg>
   )
 }
@@ -90,7 +111,7 @@ export default function HeroVisual({ heroRef }) {
     }
   }, [use3D, heroRef])
 
-  const fallback = <StackFallback className="h-full w-full" />
+  const fallback = <IcoFallback className="h-full w-full" />
 
   return (
     <div className="pointer-events-none absolute inset-0">

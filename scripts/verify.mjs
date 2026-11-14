@@ -67,7 +67,7 @@ for (const [label, opts, url] of [
   }).map((el) => el.textContent.trim().slice(0, 30) + ' <' + el.__why + '>'))
   console.log(`[${label}] text still hidden after scrolling: ${stillHidden.length ? stillHidden.join(' | ') : 'none'}`)
   const canvas = await page.$$eval('canvas', (c) => c.length)
-  const svgFallback = await page.$$eval('#home svg[viewBox="0 0 420 340"]', (s) => s.length)
+  const svgFallback = await page.$$eval('#home svg[data-fallback]', (s) => s.length)
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.waitForTimeout(800)
   await page.screenshot({ path: `scripts/out/verify-${label}.png` })

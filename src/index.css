@@ -2,20 +2,27 @@
 
 /* ───────────── Fonts: self-hosted, Latin subset only, swap ───────────── */
 @font-face {
-  font-family: 'Bricolage';
+  font-family: 'Instrument Serif';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  font-stretch: 75% 100%;
-  src: url('../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2') format('woff2-variations');
+  font-weight: 400;
+  src: url('../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212;
 }
 @font-face {
-  font-family: 'Geist';
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: 'Figtree';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 300 900;
+  src: url('../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212;
 }
 @font-face {
@@ -27,22 +34,25 @@
   unicode-range: U+0000-00FF, U+2000-206F, U+2190-2193;
 }
 
-/* ───────────── Tokens: "Proof Sheet" ───────────── */
+/* ───────────── Tokens: "Night Studio" ─────────────
+   Token names are kept from v2 so components stay unchanged; they are roles, not hues:
+   paper = page ground, ink = foreground / the inverted chapter, graphite = muted on ground,
+   ash = muted on the inverted (bone) chapter, accent-soft = muted text on the accent. */
 @theme {
-  --color-paper: #f1efe9;
-  --color-paper-2: #e6e2d9;
-  --color-ink: #111111;
-  --color-ink-2: #1c1c1b;
-  --color-graphite: #5c5a55;      /* secondary text on paper: 6.1:1 */
-  --color-ash: #a8a49b;           /* secondary text on ink: 7.6:1 */
-  --color-accent: #2b2bff;        /* the only accent */
-  --color-accent-soft: #c9c9ff;   /* secondary text on accent */
-  --color-rule: rgb(17 17 17 / 0.16);
-  --color-rule-strong: rgb(17 17 17 / 0.4);
-  --color-rule-inv: rgb(241 239 233 / 0.16);
+  --color-paper: #12110f;         /* charcoal ground */
+  --color-paper-2: #1b1a17;       /* alternate ground */
+  --color-ink: #ede8df;           /* bone: text, and the inverted Projects/Footer chapter */
+  --color-ink-2: #e2dccf;
+  --color-graphite: #9a948a;      /* muted on charcoal: 6.3:1 */
+  --color-ash: #5e5950;           /* muted on bone: 5.9:1 */
+  --color-accent: #ff5a1f;        /* signal orange, the only accent */
+  --color-accent-soft: #3b1608;   /* muted text on orange: 5.5:1 */
+  --color-rule: rgb(237 232 223 / 0.14);
+  --color-rule-strong: rgb(237 232 223 / 0.38);
+  --color-rule-inv: rgb(18 17 15 / 0.16);
 
-  --font-display: 'Bricolage', 'Arial Narrow', ui-sans-serif, sans-serif;
-  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Instrument Serif', 'Times New Roman', serif;
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'Cascadia Code', Menlo, monospace;
 
   --text-meta: 0.75rem;
@@ -61,7 +71,7 @@
 @layer base {
   html {
     background: var(--color-paper);
-    color-scheme: light;
+    color-scheme: dark;
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 4.5rem;
     overflow-x: clip;
@@ -77,11 +87,16 @@
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    font-weight: 700;
-    font-stretch: 82%;
-    letter-spacing: -0.035em;
+    font-weight: 400;
+    letter-spacing: -0.02em;
     line-height: 0.92;
     text-wrap: balance;
+  }
+  /* Instrument Serif ships one weight: never synthesize bold or width from v2 utility classes */
+  h1, h2, h3, h4, .font-display {
+    font-weight: 400 !important;
+    font-stretch: normal !important;
+    font-synthesis: none;
   }
   p { text-wrap: pretty; }
   ::selection { background: var(--color-accent); color: var(--color-paper); }
