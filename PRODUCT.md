@@ -31,8 +31,9 @@ An actively employed web developer (not a fresher) who does both professional Wo
 
 ## Brand Commitments
 
-- Pinned by user: dark palette #0B0B0D / #141418 / #19191F / #F5F5F5 / #A1A1AA / accent #B7FF5A / border rgba(255,255,255,0.10); Space Grotesk headings, Inter body.
-- Personality: confident, precise, premium, editorial, not flashy. Avoid the generic fresher-portfolio and AI-template looks.
+- Redesign v2 (2026-11-14): the v1 look (Space Grotesk + Inter, near-black + lime, centered hero glow, same-size rounded cards, identical fade-up reveals) is the anti-reference. Palette and fonts are no longer pinned.
+- Personality: confident, crafted, editorial, a little playful, never template-like.
+- Audience: recruiters and freelance clients in India. Goal: in 10 seconds they see a working Web Developer at ZeroGravity Technologies with real MERN and WordPress work.
 
 ## Evidence on Hand
 
