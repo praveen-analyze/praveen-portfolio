@@ -43,7 +43,7 @@ export const projects = [
     github: 'https://github.com/praveen-analyze/pprs', // verified 200
     live: 'https://municipal-board-system-zta4.onrender.com', // verified 200 (Render free tier, slow first load)
     liveNote: 'Hosted on Render free tier; the first load can take ~30 seconds.',
-    image: shot(pprsDesktop, pprsMobile, 'Screenshot of the Municipal Board problem reporting system home page with Report a problem and Track complaint actions'),
+    image: shot(pprsDesktop, pprsMobile, 'Screenshot of the Municipal Board problem reporting system: the Report a problem wizard (category, photo and location, details, review) and the Track your complaint page'),
   },
   {
     id: 'pizza',

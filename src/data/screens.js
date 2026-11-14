@@ -13,10 +13,11 @@ import portfolioD from '../assets/projects/portfolio-desktop-tall.webp'
 import portfolioM from '../assets/projects/portfolio-mobile-tall.webp'
 
 const d = (src, height) => ({ src, width: 1200, height })
-const m = (src) => ({ src, width: 520, height: 4267 })
+const m = (src, height = 4267) => ({ src, width: 520, height })
 
 export const screens = {
-  pprs: { desktop: d(pprsD, 1945), mobile: m(pprsM) },
+  // PPRS: Report page (desktop) + Track page (phone), captured by scripts/capture-pprs-pages.mjs
+  pprs: { desktop: d(pprsD, 750), mobile: m(pprsM, 1125) },
   pizza: { desktop: d(pizzaD, 3000), mobile: m(pizzaM) },
   marinas: { desktop: d(marinasD, 3000), mobile: m(marinasM) },
   zerogravity: { desktop: d(zgD, 3000), mobile: m(zgM) },
