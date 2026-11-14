@@ -1,25 +1,25 @@
 # Design system: "Night Studio" (redesign v3)
 
-Dark, cinematic and serif-led: warm charcoal ground, bone text, one signal-orange accent, a bone "inverted chapter" for Projects. Tokens live in  (). Token names are kept from v2 and are roles, not hues. Direction contract: . (v2 "Proof Sheet" lives on branch .)
+Dark, cinematic and serif-led: warm charcoal ground, bone text, one signal-orange accent, a bone "inverted chapter" for Projects. Tokens live in `src/index.css` (`@theme`). Token names are kept from v2 and are roles, not hues. Direction contract: `.impeccable/surfaces/home.md`. (v2 "Proof Sheet" lives on branch `redesign-v2`.)
 
 ## Color
 | Token | Value | Role |
 |---|---|---|
-|  | #12110F | charcoal page ground |
-|  | #1B1A17 | alternate ground (Experience, icon wells) |
-|  | #EDE8DF | bone: text, and the inverted Projects / Footer chapter |
-|  | #9A948A | muted text on charcoal (6.3:1) |
-|  | #5E5950 | muted text on bone (5.9:1) |
-|  | #FF5A1F | the only accent: "Actually", status dot, primary CTA, marquee band, timeline, Contact spread |
-|  | #3B1608 | muted text on orange (5.5:1) |
+| `paper` | #12110F | charcoal page ground |
+| `paper-2` | #1B1A17 | alternate ground (Experience, icon wells) |
+| `ink` | #EDE8DF | bone: text, and the inverted Projects / Footer chapter |
+| `graphite` | #9A948A | muted text on charcoal (6.3:1) |
+| `ash` | #5E5950 | muted text on bone (5.9:1) |
+| `accent` | #FF5A1F | the only accent: "Actually", status dot, primary CTA, marquee band, timeline, Contact spread |
+| `accent-soft` | #3B1608 | muted text on orange (5.5:1) |
 
 Section flow: charcoal → charcoal → **orange band** → charcoal-2 → charcoal → **bone** → charcoal → **orange** → bone.
 
 ## Type
 - Display: Instrument Serif 400, roman + italic (one weight; bold and width synthesis are disabled globally). Tracking −0.02 to −0.03em, leading 0.88–0.92. The accent word "Actually" is set in orange italic.
 - Body: Figtree (variable) 16px / 1.6. Labels and indices: Geist Mono 12px uppercase, tabular figures.
-- Scale: mega , h2 , lead .
-- Self-hosted Latin-only , ; Instrument Serif roman + Figtree are preloaded.
+- Scale: mega `clamp(3.25rem, 12vw, 13rem)`, h2 `clamp(2.75rem, 7vw, 8.5rem)`, lead `clamp(1.125rem → 1.5rem)`.
+- Self-hosted Latin-only `@font-face`, `font-display: swap`; Instrument Serif roman + Figtree are preloaded.
 
 ## Shape and space
 - Radius 6px (frames, chips); pills for buttons only. No shadows: depth comes from the 3D scene and the charcoal/bone inversion.
