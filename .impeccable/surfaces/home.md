@@ -3,9 +3,9 @@
 Mode: Experience. Build path: code-first (no image generation).
 
 ## Direction contract
-THESIS: The portfolio as a designer's printed proof sheet: type set huge on warm paper, margin index numbers, registration-style rules. Refuses the dark-glow hero + equal card grid.
-OWN-WORLD: Paper #F1EFE9 / paper-2 #E6E2D9, ink #111111, graphite #5C5A55, one accent electric blue #2B2BFF. Bricolage Grotesque (wdth/wght axes) display, Geist body, Geist Mono for labels and 01/02 indices. Hairline ink rules, square-ish 6px radius, no shadows except the 3D.
-STORY: Visitor reads the name and current role first, sees real client and MERN work in an inverted ink chapter, ends on a full-blue contact spread.
-FIRST VIEWPORT: Mono metadata row (intro left, status right). Headline at ~12vw spanning full width in four lines, "Actually" outlined. 3D stacked browser-window wireframes sit behind the right half. Supporting text + CTAs bottom-left in 4 columns.
-FORM: pinned by user choice (option A "Proof Sheet"); seed: none (pinned) — "A · Proof Sheet (Recommended)".
+THESIS: A late-night studio: one serif headline set like a film title over a lit, faceted object. Refuses the neon-on-navy glow hero and equal card grids.
+OWN-WORLD: Charcoal #12110F / #1B1A17, bone #EDE8DF, muted #9A948A, one accent signal orange #FF5A1F. Instrument Serif (roman + italic) display, Figtree body, Geist Mono labels and 01/02 indices. Hairline rules, 6px radius, no shadows; the Projects chapter flips to bone.
+STORY: Visitor reads the name and current role first, sees real client and MERN work in the bone chapter, ends on a full-orange contact spread.
+FIRST VIEWPORT: Mono metadata row (intro left, status right). Serif headline at ~12vw in four indented lines, "Actually" in orange italic. Faceted icosahedron with orange rim light behind the right half. Supporting text + CTAs bottom-left.
+FORM: pinned by user choice (option B "Night Studio", built on redesign-v3 for comparison with A); seed: none (pinned) — "Build direction B too".
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

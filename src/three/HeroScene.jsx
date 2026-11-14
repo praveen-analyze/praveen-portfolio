@@ -106,7 +106,7 @@ function Ico({ progress, visible }) {
     const solid = THREE.MathUtils.clamp(1 - p * 1.6, 0, 1)
     meshMat.current.opacity = solid
     meshMat.current.visible = solid > 0.01
-    edgeMat.current.opacity = 0.22 + (1 - solid) * 0.1
+    edgeMat.current.opacity = 0.45 * solid + 0.12
     pointMat.current.opacity = THREE.MathUtils.clamp(p * 2.2, 0, 0.9)
 
     const attr = points.attributes.position
@@ -127,10 +127,10 @@ function Ico({ progress, visible }) {
   return (
     <group ref={group}>
       <mesh geometry={body}>
-        <meshStandardMaterial ref={meshMat} color="#24211d" roughness={0.38} metalness={0.15} flatShading transparent />
+        <meshStandardMaterial ref={meshMat} color="#4a443c" roughness={0.42} metalness={0.05} flatShading transparent />
       </mesh>
       <lineSegments geometry={edges}>
-        <lineBasicMaterial ref={edgeMat} color={BONE} transparent opacity={0.22} />
+        <lineBasicMaterial ref={edgeMat} color={BONE} transparent opacity={0.45} />
       </lineSegments>
       <points geometry={points}>
         <pointsMaterial ref={pointMat} color={BONE} size={0.022} sizeAttenuation transparent opacity={0} depthWrite={false} />
@@ -149,8 +149,8 @@ export default function HeroScene({ progress, visible }) {
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       aria-hidden
     >
-      <ambientLight intensity={0.35} />
-      <directionalLight position={[3, 4, 5]} intensity={1.1} color="#fff3e6" />
+      <ambientLight intensity={0.8} />
+      <directionalLight position={[3, 4, 5]} intensity={2.2} color="#fff3e6" />
       <directionalLight position={[-4, -1, -3]} intensity={3.2} color={ORANGE} />
       <pointLight position={[-2.5, 2, 1.5]} intensity={6} distance={8} color={ORANGE} />
       <Ico progress={progress} visible={visible} />
