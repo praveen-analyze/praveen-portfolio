@@ -1,63 +1,90 @@
-import { CalendarCheck, LayoutDashboard, Users, Image as ImageIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { CalendarCheck, LayoutDashboard, Users, Image as ImageIcon, Check } from 'lucide-react'
+import { isReducedMotion } from '../motion/gsap'
 
 /**
- * CSS/HTML interface preview for the Water Tank Cleaning Management System.
- * Not a screenshot: shows only the roles and booking workflow from the brief,
- * with neutral skeleton rows instead of any customer-looking data.
+ * Coded "Interface preview" for the Water Tank Cleaning Management System.
+ * Not a screenshot. Shows only the roles and the booking workflow from the brief,
+ * and animates the workflow as a stepper while it is on screen. No names, prices,
+ * numbers or payment UI.
  */
 export default function WaterTankPreview({ project }) {
   const steps = project.workflow
-  const activeStep = 5
+  const root = useRef(null)
+  const [step, setStep] = useState(() => (isReducedMotion() ? steps.length - 1 : 0))
+  const [role, setRole] = useState(1)
+
+  useEffect(() => {
+    if (isReducedMotion()) return undefined
+    let timer
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(timer)
+      if (!e.isIntersecting) return
+      timer = setInterval(() => setStep((s) => (s + 1) % steps.length), 1100)
+    })
+    io.observe(root.current)
+    return () => {
+      io.disconnect()
+      clearInterval(timer)
+    }
+  }, [steps.length])
+
+  const nav = [
+    [LayoutDashboard, 'Dashboard'],
+    [CalendarCheck, 'Bookings'],
+    [Users, 'Staff'],
+    [ImageIcon, 'Before / After'],
+  ]
+
   return (
-    <div
-      role="img"
-      aria-label={`Interface preview of the ${project.name}: role switcher for ${project.roles.join(', ')} and the booking workflow ${steps.join(', ')}.`}
-      className="relative aspect-[16/10] w-full overflow-hidden bg-paper text-left text-ink"
-    >
-      <span className="meta absolute top-3 right-3 z-10 rounded-full bg-ink px-2.5 py-1 text-[0.625rem] text-paper">Interface preview</span>
-      <div aria-hidden className="flex h-full">
-        <div className="hidden w-[24%] shrink-0 flex-col gap-1 border-r border-rule p-3 sm:flex">
-          <div className="mb-3 h-2.5 w-2/3 rounded bg-ink/15" />
-          {[
-            [LayoutDashboard, 'Dashboard'],
-            [CalendarCheck, 'Bookings'],
-            [Users, 'Staff'],
-            [ImageIcon, 'Before / After'],
-          ].map(([Icon, label], i) => (
-            <div key={label} className={`flex items-center gap-2 rounded px-2 py-1.5 text-[0.625rem] ${i === 1 ? 'bg-accent text-paper' : 'text-graphite'}`}>
-              <Icon size={11} />
+    <div ref={root} className="relative overflow-hidden rounded-[12px] bg-paper text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.55)] ring-1 ring-black/10">
+      <span className="meta absolute top-3 right-3 z-10 rounded-full bg-accent px-2.5 py-1 text-[0.625rem] text-paper">Interface preview</span>
+      <div className="grid min-h-[22rem] grid-cols-[auto_1fr] sm:min-h-[26rem]">
+        <div aria-hidden className="hidden flex-col gap-1 border-r border-rule p-4 sm:flex">
+          <span className="mb-4 h-3 w-20 rounded bg-ink/15" />
+          {nav.map(([Icon, label], i) => (
+            <span key={label} className={`flex items-center gap-2 rounded-md px-2.5 py-2 text-[0.75rem] ${i === 1 ? 'bg-ink text-paper' : 'text-graphite'}`}>
+              <Icon size={14} />
               {label}
-            </div>
+            </span>
           ))}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-3 p-3 sm:p-4">
-          <div className="flex items-center gap-1.5">
+
+        <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-6">
+          {/* role switcher: the three roles from the brief */}
+          <div className="flex flex-wrap gap-1.5 pr-28" role="group" aria-label="User roles">
             {project.roles.map((r, i) => (
-              <span key={r} className={`rounded-full px-2 py-0.5 text-[0.5625rem] font-semibold tracking-[0.1em] ${i === 1 ? 'bg-ink text-paper' : 'border border-rule-strong text-graphite'}`}>
+              <button
+                key={r}
+                type="button"
+                onClick={() => setRole(i)}
+                aria-pressed={role === i}
+                className={`meta min-h-8 rounded-full px-3 text-[0.625rem] transition-colors ${role === i ? 'bg-ink text-paper' : 'border border-rule-strong text-graphite hover:text-ink'}`}
+              >
                 {r}
-              </span>
+              </button>
             ))}
           </div>
-          <div className="rounded border border-rule bg-white/60 p-2.5 sm:p-3">
-            <div className="mb-2 h-2 w-1/3 rounded bg-ink/15" />
-            <ol className="grid grid-cols-7 gap-1">
-              {steps.map((s, i) => (
-                <li key={s} className="flex flex-col gap-1">
-                  <span className={`h-1 rounded-full ${i < activeStep ? 'bg-accent' : i === activeStep ? 'bg-accent/45' : 'bg-ink/10'}`} />
-                  <span className={`text-[0.4375rem] leading-tight font-semibold tracking-[0.04em] sm:text-[0.5rem] ${i === activeStep ? 'text-accent' : i < activeStep ? 'text-ink' : 'text-graphite'}`}>{s}</span>
+
+          {/* animated booking workflow stepper */}
+          <ol aria-label="Booking Workflow" className="flex flex-col gap-2">
+            {steps.map((s, i) => {
+              const done = i < step
+              const now = i === step
+              return (
+                <li key={s} className="flex items-center gap-3">
+                  <span
+                    className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-[0.625rem] tabular transition-all duration-500 ${
+                      done ? 'border-accent bg-accent text-paper' : now ? 'scale-110 border-accent text-accent' : 'border-rule-strong text-graphite'
+                    }`}
+                  >
+                    {done ? <Check size={13} aria-hidden /> : i + 1}
+                  </span>
+                  <span className={`meta text-[0.6875rem] transition-colors duration-500 ${now ? 'text-accent' : done ? 'text-ink' : 'text-graphite'}`}>{s}</span>
                 </li>
-              ))}
-            </ol>
-          </div>
-          <div className="flex flex-1 flex-col gap-1.5 overflow-hidden rounded border border-rule bg-white/60 p-2.5">
-            {[0, 2, 3, 6].map((si, i) => (
-              <div key={si} className="flex items-center gap-2 rounded border border-rule px-2 py-1.5">
-                <span className="size-4 shrink-0 rounded bg-ink/10" />
-                <span className="h-1.5 flex-1 rounded bg-ink/10" style={{ maxWidth: `${60 - i * 8}%` }} />
-                <span className="ml-auto rounded-full border border-rule-strong px-1.5 py-0.5 text-[0.4375rem] font-semibold tracking-[0.06em] text-graphite sm:text-[0.5rem]">{steps[si]}</span>
-              </div>
-            ))}
-          </div>
+              )
+            })}
+          </ol>
         </div>
       </div>
     </div>
