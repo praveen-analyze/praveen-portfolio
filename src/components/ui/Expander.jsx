@@ -27,6 +27,7 @@ export default function Expander({ label, openLabel, children, tone = 'ink', cla
       </button>
       <div
         id={id}
+        data-collapsible
         className={`grid transition-[grid-template-rows,opacity] duration-700 ease-[var(--ease-out-expo)] ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
       >
         <div className="overflow-hidden">

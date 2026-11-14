@@ -99,7 +99,7 @@ export default function Services() {
                   >
                     {s.title}
                   </h3>
-                  <div className="grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease-out-expo)] [@media(hover:hover)]:grid-rows-[0fr] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:grid-rows-[1fr] [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus:grid-rows-[1fr] [@media(hover:hover)]:group-focus:opacity-100 [@media(hover:none)]:grid-rows-[1fr]">
+                  <div data-collapsible className="grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease-out-expo)] [@media(hover:hover)]:grid-rows-[0fr] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:grid-rows-[1fr] [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus:grid-rows-[1fr] [@media(hover:hover)]:group-focus:opacity-100 [@media(hover:none)]:grid-rows-[1fr]">
                     <p className="overflow-hidden text-graphite">
                       <span className="block pt-2">{s.text}</span>
                     </p>

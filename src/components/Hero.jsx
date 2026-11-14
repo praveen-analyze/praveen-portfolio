@@ -87,14 +87,19 @@ export default function Hero({ entered }) {
           aria-label={hero.heading}
           className="relative z-10 mt-[clamp(1.5rem,4vh,3.5rem)] text-[length:var(--text-mega)] leading-[0.84] font-extrabold tracking-[-0.055em] [font-stretch:75%]"
         >
+          {/* Lines are inline + <br> below lg so the heading paints as ONE text block (the mobile LCP
+              element, available at first render); on desktop each line is a block with its own indent. */}
           {lines.map((words, i) => (
-            <span key={i} data-line aria-hidden className={`block ${indent[i]}`}>
-              {words.map((w, j) => (
-                <span key={j}>
-                  {j > 0 && ' '}
-                  {w === 'Actually' ? <span className="outline-type font-bold text-accent">{w}</span> : w}
-                </span>
-              ))}
+            <span key={i}>
+              <span data-line aria-hidden className={`lg:block ${indent[i]}`}>
+                {words.map((w, j) => (
+                  <span key={j}>
+                    {j > 0 && ' '}
+                    {w === 'Actually' ? <span className="outline-type font-bold text-accent">{w}</span> : w}
+                  </span>
+                ))}
+              </span>
+              {i < lines.length - 1 && <br aria-hidden className="lg:hidden" />}
             </span>
           ))}
         </h1>

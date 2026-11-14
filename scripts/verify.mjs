@@ -59,7 +59,7 @@ for (const [label, opts, url] of [
   const missingLinks = expectedLinks.filter((l) => !hrefs.includes(l))
   const extraLinks = hrefs.filter((h) => !expectedLinks.includes(h))
   const stillHidden = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((el) => {
-    if (el.closest('[aria-hidden="true"], .sr-only')) return false
+    if (el.closest('[aria-hidden="true"], .sr-only, [data-collapsible]')) return false // collapsed by design: still in DOM
     if (!el.childNodes.length || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false
     let n = el
     while (n && n !== document.body) { const cs = getComputedStyle(n); if (cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) { el.__why = n.tagName + '.' + String(n.className).slice(0, 50) + ' op=' + cs.opacity + ' vis=' + cs.visibility; return true } n = n.parentElement }

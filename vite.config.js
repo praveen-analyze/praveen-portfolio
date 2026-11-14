@@ -8,7 +8,12 @@ const preloadFonts = () => ({
   transformIndexHtml(html, ctx) {
     if (!ctx.bundle) return html
     const files = Object.keys(ctx.bundle).filter((f) => /(bricolage-grotesque-latin-standard|geist-latin-wght)-normal.*\.woff2$/.test(f))
-    const tags = files.map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin>`).join('\n    ')
+    // Mobile hero fan (real phone screenshots) is the mobile LCP element: fetch it alongside the JS.
+    const fan = Object.keys(ctx.bundle).filter((f) => /(pprs|pizza|zerogravity)-mobile-[\w-]+\.webp$/.test(f) && !f.includes('tall'))
+    const tags = [
+      ...files.map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin>`),
+      ...fan.map((f) => `<link rel="preload" href="/${f}" as="image" type="image/webp" media="(max-width: 1023.98px)">`),
+    ].join('\n    ')
     return html.replace('</title>', `</title>\n    ${tags}`)
   },
 })

@@ -42,3 +42,12 @@ Section flow: paper → paper → **blue band** → paper-2 → paper → **ink*
 | Global | custom cursor (dot + ring, "View" over project media), nav hides on scroll down, progress line | nav + progress | nav + progress |
 
 GSAP owns scroll motion (`src/motion/gsap.js`, all inside `gsap.matchMedia`). Framer Motion only does component micro-interactions below the fold (skill icon tilt, form feedback).
+
+## v4: visual-first layer (branch redesign-v4)
+Same Proof Sheet tokens. Each viewport is led by imagery; body copy is one line by default and the rest sits in click-to-expand panels (`ui/Expander.jsx`, content stays in the DOM).
+- Hero: R3F stack of browser planes textured with the real project screenshots; phones get a CSS 3D fan of real phone screenshots.
+- About: one-line lead + "Read more"; three animated icon tiles (asymmetric bento).
+- Experience: pinned horizontal timeline of monogram blocks; responsibilities as chips behind "Details".
+- Skills: logo field with category filter chips; hover/focus shows name, tilt on desktop.
+- Projects: device mockups (`ui/Devices.jsx`, tall screenshots scroll on hover/focus), a different composition per project; features as chips behind "Details". Water Tank uses the coded animated stepper ("Interface preview").
+- Services: hover rows with animated icon + one-liner, cursor-following preview disc on desktop.
