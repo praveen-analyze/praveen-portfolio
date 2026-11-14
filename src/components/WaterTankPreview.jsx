@@ -55,7 +55,7 @@ export default function WaterTankPreview({ project }) {
               {steps.map((s, i) => (
                 <li key={s} className="flex flex-col gap-1">
                   <span className={`h-1 rounded-full ${i < activeStep ? 'bg-accent' : i === activeStep ? 'bg-accent/50' : 'bg-white/10'}`} />
-                  <span className={`text-[0.4375rem] leading-tight font-medium tracking-[0.06em] sm:text-[0.5rem] ${i === activeStep ? 'text-accent' : i < activeStep ? 'text-fg/80' : 'text-muted/70'}`}>
+                  <span className={`text-[0.4375rem] leading-tight font-medium tracking-[0.06em] sm:text-[0.5rem] ${i === activeStep ? 'text-accent' : i < activeStep ? 'text-fg/80' : 'text-[#a1a1aa]'}`}>
                     {s}
                   </span>
                 </li>

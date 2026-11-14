@@ -65,7 +65,7 @@ export default function TechStack() {
                     </m.span>
                     <span>
                       <span className="block text-[0.9688rem] leading-snug font-medium text-fg">{item.name}</span>
-                      <span className="mt-1 block text-[0.8125rem] leading-snug text-muted transition-opacity duration-300 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100">
+                      <span className="mt-1 block min-h-[2.25rem] text-[0.8125rem] leading-snug text-muted transition-opacity duration-300 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100">
                         {item.desc}
                       </span>
                     </span>

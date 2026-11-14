@@ -34,7 +34,13 @@ export function useSmoothScroll() {
  */
 export function scrollToId(id, { focus = true } = {}) {
   const target = id === 'top' ? document.body : document.getElementById(id)
-  if (!target) return
+  if (!target) {
+    // section not mounted yet (lazy below-the-fold): mount it, then retry
+    window.dispatchEvent(new Event('mount-below-fold'))
+    if ((scrollToId.retries = (scrollToId.retries || 0) + 1) < 40) setTimeout(() => scrollToId(id, { focus }), 50)
+    return
+  }
+  scrollToId.retries = 0
   const done = () => {
     if (!focus || id === 'top') return
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')

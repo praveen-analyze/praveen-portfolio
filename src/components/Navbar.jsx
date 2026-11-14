@@ -92,13 +92,7 @@ export default function Navbar() {
                     }`}
                   >
                     {item.label}
-                    {isActive && (
-                      <m.span
-                        layoutId="nav-active"
-                        className="absolute inset-x-3.5 bottom-2 h-px bg-accent"
-                        transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                      />
-                    )}
+                    <span aria-hidden className={`absolute inset-x-3.5 bottom-2 h-px origin-left bg-accent transition-transform duration-500 ease-[var(--ease-out-expo)] ${isActive ? 'scale-x-100' : 'scale-x-0'}`} />
                   </a>
                 </li>
               )
