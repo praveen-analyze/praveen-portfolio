@@ -15,10 +15,10 @@ export default function Experience() {
         gsap.fromTo(line.current, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: q('[data-tl]')[0], start: 'top 65%', end: 'bottom 65%', scrub: 0.5 } })
         q('[data-entry]').forEach((entry) => {
           gsap
-            .timeline({ scrollTrigger: { trigger: entry, start: 'top 65%', once: true } })
+            .timeline({ scrollTrigger: { trigger: entry, start: 'top 65%' } })
             .from(entry.querySelector('[data-node]'), { scale: 0, duration: 0.6, ease: 'back.out(2.2)' })
-            .from(entry.querySelector('[data-org]'), { yPercent: 40, autoAlpha: 0, duration: 1 }, 0)
-            .from(entry.querySelectorAll('[data-rest] > *'), { autoAlpha: 0, y: 18, duration: 0.9, stagger: 0.05 }, 0.1)
+            .fromTo(entry.querySelector('[data-org]'), { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1 }, 0)
+            .fromTo(entry.querySelectorAll('[data-rest] > *'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.05 }, 0.1)
         })
         gsap.to(q('[data-pulse]'), { scale: 2.6, autoAlpha: 0, duration: 1.8, ease: 'power2.out', repeat: -1, repeatDelay: 0.5 })
       })

@@ -4,7 +4,7 @@
 import { chromium } from 'playwright'
 import { mkdir } from 'node:fs/promises'
 
-const BASE = process.env.QA_URL || 'http://localhost:4173/'
+const BASE = process.env.QA_URL || 'http://localhost:4791/'
 const OUT = 'scripts/out'
 await mkdir(OUT, { recursive: true })
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'msedge' })

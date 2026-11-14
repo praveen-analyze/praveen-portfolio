@@ -50,7 +50,7 @@
   --text-lead: clamp(1.125rem, 0.6vw + 0.95rem, 1.5rem);
   --text-h3: clamp(1.5rem, 1.6vw + 1rem, 2.5rem);
   --text-h2: clamp(2.75rem, 7vw, 8.5rem);
-  --text-mega: clamp(3.25rem, 12.4vw, 14rem);
+  --text-mega: clamp(3.25rem, 12vw, 13rem);
 
   --radius-sm: 6px;
 

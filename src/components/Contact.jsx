@@ -87,7 +87,7 @@ export default function Contact() {
       const q = gsap.utils.selector(root)
       const mm = gsap.matchMedia()
       mm.add(MQ.motion, () => {
-        gsap.from(q('[data-word]'), { yPercent: 60, autoAlpha: 0, duration: 1.2, stagger: 0.07, scrollTrigger: { trigger: root.current, start: 'top 70%', once: true } })
+        gsap.fromTo(q('[data-word]'), { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1.2, stagger: 0.07, scrollTrigger: { trigger: root.current, start: 'top 70%' } })
         rise(q('[data-field]'), { trigger: formRef.current, start: 'top 85%' })
       })
     },

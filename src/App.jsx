@@ -19,7 +19,7 @@ export default function App() {
     if (hash && hash !== 'home') return setReady(true)
     const go = () => setReady(true)
     const evts = ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown', 'mount-below-fold']
-    evts.forEach((e) => window.addEventListener(e, go, { once: true, passive: true }))
+    evts.forEach((e) => window.addEventListener(e, go, { passive: true }))
     const t = setTimeout(go, 6000)
     return () => {
       clearTimeout(t)

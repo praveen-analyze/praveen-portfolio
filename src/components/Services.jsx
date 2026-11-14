@@ -17,7 +17,7 @@ export default function Services() {
       const q = gsap.utils.selector(root)
       const mm = gsap.matchMedia()
       mm.add(MQ.motion, () => {
-        gsap.from(q('[data-svc-line]'), { scaleX: 0, transformOrigin: 'left', duration: 1.2, stagger: 0.12, ease: 'expo.inOut', scrollTrigger: { trigger: q('[data-svc]')[0], start: 'top 80%', once: true } })
+        gsap.from(q('[data-svc-line]'), { scaleX: 0, transformOrigin: 'left', duration: 1.2, stagger: 0.12, ease: 'expo.inOut', scrollTrigger: { trigger: q('[data-svc]')[0], start: 'top 80%' } })
         rise(q('[data-svc-title]'), { trigger: q('[data-svc]')[0], start: 'top 80%', stagger: 0.1, y: 40 })
       })
     },

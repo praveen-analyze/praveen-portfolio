@@ -9,6 +9,15 @@ import { useGSAP } from '@gsap/react'
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
 gsap.defaults({ ease: 'expo.out', duration: 1.1 })
 ScrollTrigger.config({ ignoreMobileResize: true })
+// If a reveal's trigger is created when the page is already scrolled past it (deep links,
+// nav jumps while sections are still mounting), finish the reveal instead of leaving content hidden.
+ScrollTrigger.defaults({ toggleActions: 'play complete none none' })
+ScrollTrigger.addEventListener('refresh', () => {
+  ScrollTrigger.getAll().forEach((st) => {
+    if (st.vars.scrub || st.vars.pin || !st.animation) return
+    if (st.scroll() > st.start && st.animation.progress() < 1) st.animation.progress(1)
+  })
+})
 
 export const MQ = {
   motion: '(prefers-reduced-motion: no-preference)',
@@ -38,28 +47,29 @@ export function splitLines(el, { trigger = el, start = 'top 85%', stagger = 0.08
         stagger,
         delay,
         ease: 'expo.out',
-        scrollTrigger: scrollTrigger ? { trigger, start, once: true } : undefined,
+        scrollTrigger: scrollTrigger ? { trigger, start } : undefined,
       }),
   })
 }
 
 /** Light reveal used on touch devices and as the default for supporting copy. */
 export function rise(targets, { trigger, start = 'top 88%', y = 22, stagger = 0.06 } = {}) {
-  return gsap.from(targets, {
-    autoAlpha: 0,
-    y,
+  // fromTo (not from) so a re-created tween can never read a hidden state as its end value
+  return gsap.fromTo(targets, { autoAlpha: 0, y }, {
+    autoAlpha: 1,
+    y: 0,
     duration: 0.9,
     stagger,
-    scrollTrigger: trigger ? { trigger, start, once: true } : undefined,
+    scrollTrigger: trigger ? { trigger, start } : undefined,
   })
 }
 
 export function fade(targets, { trigger, start = 'top 92%' } = {}) {
-  return gsap.from(targets, {
-    autoAlpha: 0,
+  return gsap.fromTo(targets, { autoAlpha: 0 }, {
+    autoAlpha: 1,
     duration: 0.5,
     ease: 'power1.out',
-    scrollTrigger: trigger ? { trigger, start, once: true } : undefined,
+    scrollTrigger: trigger ? { trigger, start } : undefined,
   })
 }
 

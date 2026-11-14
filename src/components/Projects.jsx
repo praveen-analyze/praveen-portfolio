@@ -197,13 +197,13 @@ export default function Projects() {
         tl.to({}, { duration: 0.3 }) // short hold on the last panel
         // first panel: clip reveal + title slide as the stack arrives
         const first = panels[0]
-        gsap.fromTo(first.querySelector('[data-clip]'), { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: stack.current, start: 'top 75%', once: true } })
-        gsap.from(first.querySelector('[data-title]'), { xPercent: 20, opacity: 0, duration: 1.2, scrollTrigger: { trigger: stack.current, start: 'top 60%', once: true } })
+        gsap.fromTo(first.querySelector('[data-clip]'), { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: stack.current, start: 'top 75%' } })
+        gsap.fromTo(first.querySelector('[data-title]'), { xPercent: 20, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 1.2, scrollTrigger: { trigger: stack.current, start: 'top 60%' } })
 
         // professional rows: clip from the side + parallax inside the frame
         q('[data-row]').forEach((row, i) => {
-          gsap.fromTo(row.querySelector('[data-clip]'), { clipPath: i % 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0%)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: { trigger: row, start: 'top 75%', once: true } })
-          gsap.from(row.querySelector('[data-title]'), { xPercent: i % 2 ? -14 : 14, opacity: 0, duration: 1.3, scrollTrigger: { trigger: row, start: 'top 65%', once: true } })
+          gsap.fromTo(row.querySelector('[data-clip]'), { clipPath: i % 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0%)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: { trigger: row, start: 'top 75%' } })
+          gsap.fromTo(row.querySelector('[data-title]'), { xPercent: i % 2 ? -14 : 14, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 1.3, scrollTrigger: { trigger: row, start: 'top 65%' } })
           const img = row.querySelector('[data-parallax]')
           if (img) gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true } })
         })

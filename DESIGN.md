@@ -1,29 +1,44 @@
-# Design system
+# Design system: "Proof Sheet" (redesign v2)
 
-Dark, editorial and restrained. Palette and fonts are pinned by the brief; tokens live in `src/index.css` (`@theme`).
+A designer's printed proof: huge condensed type on warm paper, margin index numbers, hairline rules, one electric-blue accent. Tokens live in `src/index.css` (`@theme`). Direction contract: `.impeccable/surfaces/home.md`.
 
 ## Color
 | Token | Value | Role |
 |---|---|---|
-| `ink` | #0B0B0D | page background |
-| `ink-2` | #141418 | alternate section background (Skills, Services, marquee, terminal) |
-| `card` | #19191F | cards, project panels, form |
-| `fg` | #F5F5F5 | primary text |
-| `muted` | #A1A1AA | secondary text (AA on all three grounds) |
-| `accent` | #B7FF5A | sparingly: current-role badge, active nav, primary buttons, timeline progress, scroll bar, hover highlights |
-| `line` / `line-strong` | rgba(255,255,255,.10 / .18) | hairlines, borders |
+| `paper` | #F1EFE9 | page ground |
+| `paper-2` | #E6E2D9 | alternate ground (Experience, chips, icon wells) |
+| `ink` | #111111 | text; inverted chapter (Projects, Footer, mobile menu) |
+| `graphite` | #5C5A55 | secondary text on paper (6.1:1) |
+| `ash` | #A8A49B | secondary text on ink (7.6:1) |
+| `accent` | #2B2BFF | the only accent: status dot, primary CTA, marquee band, outline word, timeline progress, Contact spread |
+| `accent-soft` | #C9C9FF | secondary text on accent |
+| `rule` / `rule-strong` / `rule-inv` | ink 16% / 40%, paper 16% | hairlines |
+
+Section flow: paper → paper → **blue band** → paper-2 → paper → **ink** → paper → **blue** → ink.
 
 ## Type
-- Space Grotesk Variable (headings, -0.03em, balanced); Inter Variable (body 17px / 1.6, 65ch measure).
-- Scale: display `clamp(2.875rem → 6rem)`, h2 `clamp(2.25rem → 4.25rem)`, h3 `clamp(1.375rem → 1.875rem)`, lead ~1.19rem, label 12.5px uppercase +0.14em.
-- Mono only in the terminal and code snippet.
+- Display: Bricolage Grotesque (variable wght 200–800, wdth 75–100). Headings at 75–85% width, 700–800 weight, tracking −0.035 to −0.055em, leading 0.84–0.92.
+- Body: Geist 16px / 1.6, 62ch. Labels and indices: Geist Mono 12px uppercase, tabular figures.
+- Scale: mega `clamp(3.25rem, 12vw, 13rem)` (hero), h2 `clamp(2.75rem, 7vw, 8.5rem)`, h3 `clamp(1.5rem → 2.5rem)`, lead `clamp(1.125rem → 1.5rem)`.
+- Accent word: "Actually" set as outline (`outline-type`).
+- Fonts are self-hosted Latin-only `@font-face` with `font-display: swap`; Bricolage + Geist are preloaded.
 
 ## Shape and space
-- One radius: 14px (`--radius-card`); pills only for small controls and badges.
-- Container 80rem, gutters `clamp(1rem, 4vw, 3rem)`, section padding `clamp(6rem, 11vw, 10rem)`.
-- Elevation: one soft offset shadow (`--shadow-lift`); no glows, no glass beyond the nav blur.
+- Radius 6px (frames, chips); pills for buttons only. No shadows: depth comes from the 3D scene and the ink/paper inversion.
+- Container 100rem, gutters `clamp(1rem, 3.2vw, 3.5rem)`, sections `clamp(6rem, 12vw, 11rem)`. 12-column grid: a 3-column rail holds the sticky `(0N) — Label` and the oversized ghost index; content takes the other 9.
 
-## Motion
-- Easing expo.out; durations 200 / 600 / 1100 ms.
-- GSAP owns scroll motion (`src/motion/gsap.js`, every effect in `gsap.matchMedia`). Framer Motion only handles component states (buttons, menu, form feedback).
-- Reduced motion: no Lenis, parallax, scrub, marquee or floating; opacity fades only.
+## Motion (one sequence, not one effect)
+| Section | Desktop (≥1024, fine pointer) | Touch | Reduced motion |
+|---|---|---|---|
+| Load | Ink preloader: name + readiness line, wipe up | none (faster LCP) | none |
+| Hero | word mask reveal; heading scales/drifts on scroll; 3D windows fan out with scroll + pointer | word reveal, static SVG | static |
+| About | pinned word fill dim → ink | per-paragraph fill | plain |
+| Marquee | velocity + direction reactive | same | static |
+| Experience | scrubbed line, entries reveal at the line, current role pulse | same | fade |
+| Skills | pinned horizontal travel, icon tilt on hover | staggered batch | plain |
+| Projects | pinned stacking panels with clip reveals, parallax, sliding titles; rows clip from the side | rise | plain |
+| Services | ruled lines draw; rows open on hover/focus | rows open | rows open |
+| Contact | letters thicken/widen near the cursor; magnetic buttons | word rise | plain |
+| Global | custom cursor (dot + ring, "View" over project media), nav hides on scroll down, progress line | nav + progress | nav + progress |
+
+GSAP owns scroll motion (`src/motion/gsap.js`, all inside `gsap.matchMedia`). Framer Motion only does component micro-interactions below the fold (skill icon tilt, form feedback).

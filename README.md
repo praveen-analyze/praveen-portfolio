@@ -1,6 +1,6 @@
 # Praveen Kumar E. — Portfolio
 
-Single-page portfolio built with React 19 + Vite, Tailwind CSS v4, GSAP (ScrollTrigger, SplitText), Lenis, Framer Motion and Lucide.
+Single-page portfolio built with React 19 + Vite, Tailwind CSS v4, GSAP (ScrollTrigger, SplitText), Lenis, React Three Fiber (three.js), Framer Motion and Lucide. Design system: [DESIGN.md](DESIGN.md).
 Content source of truth: [PORTFOLIO_BRIEF.md](PORTFOLIO_BRIEF.md). Outstanding placeholders: [TODO.md](TODO.md).
 
 ## Run
@@ -40,6 +40,7 @@ It POSTs JSON `{ name, email, subject, message }`. Without an endpoint it valida
 - `node scripts/capture-screenshots.mjs`: re-captures project screenshots as WebP (uses installed Microsoft Edge; set `PW_CHANNEL=chrome` for Chrome).
 - `node scripts/make-og.mjs`: regenerates `public/og-image.png` and the touch icon.
 - `node scripts/qa.mjs`: Playwright QA at 390/768/1440 px (run against `npm run preview`; set `QA_URL` if the port differs).
+- `node --import ./scripts/register-assets.mjs scripts/verify.mjs`: content integrity (every string and link in src/data must be on the page, nothing left hidden), WebGL-off fallback (`?nowebgl`) and reduced-motion check.
 
 ## Deploy (Vercel)
 

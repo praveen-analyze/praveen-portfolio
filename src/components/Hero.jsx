@@ -72,7 +72,7 @@ export default function Hero({ entered }) {
         <HeroVisual heroRef={root} />
       </div>
 
-      <div className="page relative flex flex-1 flex-col pt-8 pb-10 lg:pt-10">
+      <div className="page relative flex flex-1 flex-col pt-6 pb-8 lg:pt-6">
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 border-b border-rule pb-4">
           <p data-hero-meta className="meta text-graphite">{hero.intro}</p>
           <p data-hero-meta className="meta inline-flex items-center gap-2.5 text-ink">
@@ -88,7 +88,7 @@ export default function Hero({ entered }) {
           id="hero-heading"
           ref={h1}
           aria-label={hero.heading}
-          className="relative mt-[clamp(2.5rem,8vh,6rem)] text-[length:var(--text-mega)] leading-[0.86] font-extrabold tracking-[-0.055em] [font-stretch:75%]"
+          className="relative mt-[clamp(1.5rem,4vh,3.5rem)] text-[length:var(--text-mega)] leading-[0.84] font-extrabold tracking-[-0.055em] [font-stretch:75%]"
         >
           {lines.map((words, i) => (
             <span key={i} data-line aria-hidden className={`block ${indent[i]}`}>
@@ -102,7 +102,7 @@ export default function Hero({ entered }) {
           ))}
         </h1>
 
-        <div data-hero-sub className="mt-auto grid gap-8 pt-14 lg:grid-cols-12 lg:items-end lg:gap-8">
+        <div data-hero-sub className="mt-auto grid gap-8 pt-10 lg:grid-cols-12 lg:items-end lg:gap-8">
           <p className="measure text-lead text-ink lg:col-span-5">{hero.text}</p>
           <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:col-start-7">
             <ButtonLink href="#projects" onClick={handleAnchorClick} variant="accent">
