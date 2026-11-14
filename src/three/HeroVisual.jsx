@@ -1,5 +1,6 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { matches, MQ, ScrollTrigger } from '../motion/gsap'
+import { projects } from '../data/projects'
 
 const HeroScene = lazy(() => import('./HeroScene'))
 
@@ -25,34 +26,24 @@ class SceneBoundary extends Component {
   }
 }
 
-/** Static drawing of the same stacked browser windows: mobile, reduced motion, no WebGL, and loading state. */
+/**
+ * Static fallback (phones, reduced motion, no WebGL, and while the 3D chunk loads):
+ * a CSS 3D fan of three REAL phone screenshots. Decorative, so alt="" and aria-hidden.
+ */
+const fan = projects.filter((p) => ['pprs', 'pizza', 'zerogravity'].includes(p.id)).map((p) => p.image.mobile)
 export function StackFallback({ className = '' }) {
-  const wins = [0, 1, 2, 3, 4, 5]
   return (
-    <svg viewBox="0 0 420 340" className={className} aria-hidden fill="none">
-      {wins.map((i) => {
-        const x = 40 + i * 22
-        const y = 150 - i * 22
-        const accent = i === 2
-        return (
-          <g key={i} transform={`translate(${x} ${y}) skewY(-8)`} opacity={i === 5 || accent ? 1 : 0.5}>
-            <rect width="230" height="150" fill={i === 5 ? '#ffffff' : '#f6f4ef'} fillOpacity={i === 5 ? 0.95 : 0.6} stroke={accent ? '#2b2bff' : '#111'} strokeWidth="1.2" />
-            <line x1="0" y1="16" x2="230" y2="16" stroke={accent ? '#2b2bff' : '#111'} />
-            <rect x="60" y="5" width="110" height="7" stroke={accent ? '#2b2bff' : '#111'} strokeWidth="0.8" />
-            {i === 5 && (
-              <g stroke="#111" strokeWidth="1">
-                <rect x="14" y="30" width="90" height="38" />
-                <rect x="118" y="30" width="98" height="38" />
-                <line x1="14" y1="88" x2="170" y2="88" />
-                <line x1="14" y1="102" x2="130" y2="102" />
-                <line x1="14" y1="116" x2="90" y2="116" />
-                <rect x="14" y="128" width="46" height="12" fill="#2b2bff" stroke="none" />
-              </g>
-            )}
-          </g>
-        )
-      })}
-    </svg>
+    <div aria-hidden data-fallback="shots" className={`relative [perspective:1200px] ${className}`}>
+      {fan.map((img, i) => (
+        <div
+          key={img.src}
+          className="absolute top-1/2 left-1/2 w-[34%] max-w-[13rem] rounded-[1.4rem] bg-ink p-1.5 shadow-[0_30px_50px_-20px_rgba(0,0,0,0.5)]"
+          style={{ transform: `translate(-50%, -50%) translateX(${(i - 1) * 46}%) rotateY(${-18 + i * 4}deg) rotateZ(${(i - 1) * 6}deg) translateZ(${i * 30}px)`, zIndex: i }}
+        >
+          <img src={img.src} width={img.width} height={img.height} alt="" loading="lazy" decoding="async" fetchPriority="low" className="block aspect-[9/19.5] w-full rounded-[1.1rem] object-cover object-top" />
+        </div>
+      ))}
+    </div>
   )
 }
 

@@ -128,3 +128,16 @@ html.has-cursor input, html.has-cursor textarea { cursor: text; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ───────────── Icon micro-animations (About tiles) ───────────── */
+@keyframes layer-lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes device-morph {
+  0%, 22% { transform: scale(1, 1); }
+  33%, 55% { transform: scale(0.62, 1.08); }
+  66%, 88% { transform: scale(0.3, 1.18); }
+  100% { transform: scale(1, 1); }
+}
+.layer-a { animation: layer-lift 3.2s ease-in-out infinite; }
+.layer-b { animation: layer-lift 3.2s ease-in-out 0.25s infinite; }
+.layer-c { animation: layer-lift 3.2s ease-in-out 0.5s infinite; }
+.device-morph { transform-box: fill-box; transform-origin: center; animation: device-morph 6s cubic-bezier(0.87, 0, 0.13, 1) infinite; }

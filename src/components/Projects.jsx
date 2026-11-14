@@ -1,8 +1,12 @@
 import { useRef } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { projects, projectsHeading } from '../data/projects'
+import { screens } from '../data/screens'
 import { GithubIcon } from './ui/Icons'
 import { ButtonLink } from './ui/Button'
+import { BrowserFrame, PhoneFrame } from './ui/Devices'
+import StackLogos from './ui/StackLogos'
+import Expander from './ui/Expander'
 import SectionHead from './SectionHead'
 import WaterTankPreview from './WaterTankPreview'
 import { gsap, useGSAP, MQ, rise } from '../motion/gsap'
@@ -10,7 +14,14 @@ import { gsap, useGSAP, MQ, rise } from '../motion/gsap'
 const fullstack = projects.filter((p) => p.group === 'fullstack')
 const professional = projects.filter((p) => p.group === 'professional')
 const personal = projects.filter((p) => p.group === 'personal')
-const strip = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '')
+const host = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '')
+
+/** The project's real tall screenshots, with the project's own alt text. */
+const shotsFor = (p) => {
+  const s = screens[p.id]
+  if (!s) return null
+  return { desktop: { ...s.desktop, alt: p.image.alt }, mobile: { ...s.mobile, alt: `${p.image.alt} (mobile view)` } }
+}
 
 function Links({ p }) {
   return (
@@ -32,136 +43,145 @@ function Links({ p }) {
   )
 }
 
-/** Browser-frame media. Real screenshot, or the labelled interface preview. */
-function Frame({ p }) {
-  const img = p.image ? (
-    <img
-      data-parallax
-      src={p.image.desktop.src}
-      width={p.image.desktop.width}
-      height={p.image.desktop.height}
-      alt={p.image.alt}
-      loading="lazy"
-      decoding="async"
-      className="block aspect-[16/10] w-full scale-[1.1] object-cover object-top transition-[scale] duration-[1.2s] ease-[var(--ease-out-expo)] group-hover/frame:scale-[1.14]"
-    />
-  ) : (
-    <WaterTankPreview project={p} />
+/** Everything beyond the one-liner lives in a drawer (still in the DOM). */
+function Details({ p }) {
+  if (!p.features && !p.liveNote) return null
+  return (
+    <Expander label="Details" openLabel="Hide details" tone="paper" className="mt-5">
+      {p.features && (
+        <>
+          <p className="meta text-ash">{p.featuresLabel}</p>
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {p.features.map((f) => (
+              <li key={f} className="rounded-full border border-paper/20 px-3 py-1 text-[0.8125rem] text-paper/90">{f}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {p.workflow && (
+        <div className="mt-4">
+          <p className="meta text-ash">Booking Workflow</p>
+          <p className="mt-1.5 text-[0.75rem] leading-relaxed tracking-[0.04em] text-paper/90">{p.workflow.join(' → ')}</p>
+          <p className="mt-2 text-[0.8125rem] text-ash">
+            <span className="text-paper">User Roles:</span> {p.roles.join(' · ')}
+          </p>
+        </div>
+      )}
+      {p.liveNote && <p className="mt-4 text-[0.8125rem] text-ash">{p.liveNote}</p>}
+    </Expander>
   )
-  const body = (
-    <div data-clip className="group/frame overflow-hidden rounded-[var(--radius-sm)] bg-paper">
-      <div className="flex items-center gap-1.5 border-b border-rule bg-paper px-3 py-2">
-        <span className="size-2 rounded-full bg-ink/20" />
-        <span className="size-2 rounded-full bg-ink/20" />
-        <span className="size-2 rounded-full bg-ink/20" />
-        {p.live && <span className="meta ml-3 min-w-0 truncate text-[0.625rem] text-graphite normal-case">{strip(p.live)}</span>}
+}
+
+/** Title block: index + category, giant name, one-line description, logos, buttons, drawer. */
+function Copy({ p, n, giant = 'text-[clamp(2.75rem,5.6vw,6rem)]' }) {
+  return (
+    <div>
+      <p className="meta flex items-center gap-3 text-accent-soft">
+        <span className="tabular">05.{n}</span>
+        <span aria-hidden className="h-px w-6 bg-current" />
+        {p.category}
+      </p>
+      {p.context && (
+        <p className="meta mt-3 inline-flex items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-ink">
+          <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+          {p.context}
+        </p>
+      )}
+      <h4 id={`project-${p.id}`} data-title className={`mt-3 font-display leading-[0.86] font-extrabold tracking-[-0.05em] [font-stretch:75%] ${giant}`}>
+        {p.name}
+      </h4>
+      <p className="mt-4 max-w-[52ch] text-[0.9375rem] leading-snug text-ash">{p.description}</p>
+      <div className="mt-5">
+        <StackLogos stack={p.stack} />
       </div>
-      <div className="overflow-hidden">{img}</div>
-    </div>
-  )
-  // Visual shortcut to the live site for pointer users; the labelled button below is the accessible route.
-  return p.live ? (
-    <a href={p.live} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden data-cursor="view" className="block">
-      {body}
-    </a>
-  ) : (
-    body
-  )
-}
-
-function Features({ p }) {
-  return (
-    <div className="mt-6">
-      <p className="meta text-ash">{p.featuresLabel}</p>
-      <ul className="mt-2 grid gap-x-6 text-[0.875rem] text-paper/90 sm:grid-cols-2">
-        {p.features.map((f) => (
-          <li key={f} className="border-b border-rule-inv py-1.5">{f}</li>
-        ))}
-      </ul>
+      <div className="mt-6">
+        <Links p={p} />
+      </div>
+      <Details p={p} />
     </div>
   )
 }
 
-function Stack({ p }) {
+/* ── Visual compositions: each project gets its own arrangement ── */
+function VisualPPRS({ p }) {
+  const s = shotsFor(p)
   return (
-    <p className="meta mt-6 flex flex-wrap gap-x-3 gap-y-1 text-paper" aria-label="Technology stack">
-      {p.stack.map((s, i) => (
-        <span key={s}>
-          {s}
-          {i < p.stack.length - 1 && <span aria-hidden className="pl-3 text-accent-soft">/</span>}
-        </span>
-      ))}
-    </p>
+    <div className="relative pr-[12%] pb-[10%]">
+      <BrowserFrame image={s.desktop} url={host(p.live)} />
+      <PhoneFrame image={s.mobile} className="absolute right-0 bottom-0 w-[26%] min-w-[7rem]" />
+    </div>
   )
 }
+function VisualPizza({ p }) {
+  const s = shotsFor(p)
+  return (
+    <div className="relative pt-[6%] pl-[30%]">
+      <BrowserFrame image={s.desktop} url={host(p.live)} className="[--ry:-8deg]" />
+      <PhoneFrame image={s.mobile} className="absolute top-0 left-[4%] w-[32%] min-w-[8rem]" />
+    </div>
+  )
+}
+function VisualWater({ p }) {
+  return <WaterTankPreview project={p} />
+}
+function VisualMarinas({ p }) {
+  const s = shotsFor(p)
+  return (
+    <div className="relative">
+      <BrowserFrame image={s.desktop} url={host(p.live)} className="[--rx:4deg] [--ry:10deg]" />
+      <PhoneFrame image={s.mobile} className="absolute -bottom-8 -left-2 w-[20%] min-w-[6.5rem] sm:-left-8" />
+    </div>
+  )
+}
+function VisualZG({ p }) {
+  const s = shotsFor(p)
+  return (
+    <div className="relative grid grid-cols-[1fr_2.4fr] items-end gap-4">
+      <PhoneFrame image={s.mobile} className="[--ry:12deg]" />
+      <BrowserFrame image={s.desktop} url={host(p.live)} className="[--ry:-10deg]" />
+    </div>
+  )
+}
+function VisualPortfolio({ p }) {
+  const s = shotsFor(p)
+  return (
+    <div className="relative pb-[8%] pl-[8%]">
+      <BrowserFrame image={s.desktop} url={host(p.live)} />
+      <PhoneFrame image={s.mobile} className="absolute bottom-0 left-0 w-[20%] min-w-[6.5rem]" />
+    </div>
+  )
+}
+const visuals = { pprs: VisualPPRS, pizza: VisualPizza, watertank: VisualWater, marinas: VisualMarinas, zerogravity: VisualZG, portfolio: VisualPortfolio }
 
-function FullStackPanel({ p, i }) {
+/* Full-stack panels: the visual dominates (≈ 8 of 12 columns), copy alternates sides. */
+function Panel({ p, i }) {
+  const Visual = visuals[p.id]
+  const flip = i % 2 === 1
   return (
     <article data-panel aria-labelledby={`project-${p.id}`} className="bg-ink lg:absolute lg:inset-0 lg:flex lg:items-center lg:pt-16">
-      <div data-panel-inner className="page grid w-full gap-8 border-t border-rule-inv pt-8 lg:grid-cols-12 lg:gap-10 lg:border-t-0 lg:pt-0">
-        <div className="lg:col-span-7">
-          <Frame p={p} />
+      <div data-panel-inner className="page grid w-full items-center gap-10 border-t border-rule-inv pt-10 lg:grid-cols-12 lg:gap-12 lg:border-t-0 lg:pt-0">
+        <div data-media className={`lg:col-span-8 ${flip ? 'lg:order-2' : ''}`}>
+          <Visual p={p} />
         </div>
-        <div className="lg:col-span-5">
-          <p className="meta flex items-center gap-3 text-accent-soft">
-            <span className="tabular">05.{i + 1}</span>
-            <span aria-hidden className="h-px w-6 bg-current" />
-            {p.category}
-          </p>
-          <h4 id={`project-${p.id}`} data-title className="mt-4 font-display text-[clamp(2rem,3.4vw,3.5rem)] leading-[0.92] font-extrabold tracking-[-0.045em] [font-stretch:78%]">
-            {p.name}
-          </h4>
-          <p className="mt-4 text-[0.9375rem] text-ash">{p.description}</p>
-          <Features p={p} />
-          {p.workflow && (
-            <div className="mt-5">
-              <p className="meta text-ash">Booking Workflow</p>
-              <p className="mt-1.5 text-[0.75rem] leading-relaxed tracking-[0.04em] text-paper/90">{p.workflow.join(' → ')}</p>
-              <p className="mt-2 text-[0.8125rem] text-ash">
-                <span className="text-paper">User Roles:</span> {p.roles.join(' · ')}
-              </p>
-            </div>
-          )}
-          <Stack p={p} />
-          <div className="mt-6">
-            <Links p={p} />
-            {p.liveNote && <p className="mt-3 text-[0.8125rem] text-ash">{p.liveNote}</p>}
-          </div>
+        <div className={`lg:col-span-4 ${flip ? 'lg:order-1' : ''}`}>
+          <Copy p={p} n={i + 1} giant="text-[clamp(2.5rem,4.4vw,4.75rem)]" />
         </div>
       </div>
     </article>
   )
 }
 
-function Row({ p, flip, index }) {
+/* Professional / personal rows: full-bleed visual with the giant title overlapping it. */
+function Row({ p, n, flip }) {
+  const Visual = visuals[p.id]
   return (
-    <article data-row aria-labelledby={`project-${p.id}`} className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-0">
-      <div className={`lg:col-span-8 ${flip ? 'lg:order-2' : ''}`}>
-        <Frame p={p} />
+    <article data-row aria-labelledby={`project-${p.id}`} className="relative grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-0">
+      <div data-media className={`lg:col-span-8 ${flip ? 'lg:order-2 lg:col-start-5' : ''}`}>
+        <Visual p={p} />
       </div>
-      <div className={`relative z-10 lg:col-span-4 ${flip ? 'lg:order-1 lg:-mr-[20%]' : 'lg:-ml-[20%]'} lg:pb-10`}>
-        <p className="meta flex items-center gap-3 text-accent-soft">
-          <span className="tabular">05.{index}</span>
-          <span aria-hidden className="h-px w-6 bg-current" />
-          {p.category}
-        </p>
-        {/* Title overlaps the image edge on desktop */}
-        <h4 id={`project-${p.id}`} data-title className="mt-4 font-display text-[clamp(2.5rem,6vw,6.5rem)] leading-[0.86] font-extrabold tracking-[-0.05em] [font-stretch:75%]">
-          <span className="box-decoration-clone bg-ink px-0 lg:px-3">{p.name}</span>
-        </h4>
-        {p.context && (
-          <p className="meta mt-5 inline-flex items-center gap-2 rounded-full border border-rule-inv px-3 py-1.5 text-paper">
-            <span aria-hidden className="size-1.5 rounded-full bg-accent-soft" />
-            {p.context}
-          </p>
-        )}
-        <div className="lg:bg-ink lg:pt-4 lg:pr-6">
-          <p className="mt-4 max-w-[48ch] text-ash">{p.description}</p>
-          {p.features && <Features p={p} />}
-          <Stack p={p} />
-          <div className="mt-6">
-            <Links p={p} />
-          </div>
+      <div className={`relative z-10 lg:col-span-5 ${flip ? 'lg:order-1 lg:-mr-[25%]' : 'lg:-ml-[25%]'}`}>
+        <div className="lg:rounded-[var(--radius-sm)] lg:bg-ink lg:p-8">
+          <Copy p={p} n={n} />
         </div>
       </div>
     </article>
@@ -190,28 +210,24 @@ export default function Projects() {
           const prev = panels[i - 1].querySelector('[data-panel-inner]')
           tl.to(panel, { yPercent: 0, duration: 1 }, i - 1)
             .to(prev, { scale: 0.9, opacity: 0.25, duration: 1 }, i - 1)
-            .fromTo(panel.querySelector('[data-clip]'), { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.8 }, i - 0.85)
-            .from(panel.querySelector('[data-title]'), { xPercent: 30, opacity: 0, duration: 0.7 }, i - 0.7)
-            .fromTo(panel.querySelector('[data-parallax]') ?? {}, { yPercent: -6 }, { yPercent: 6, duration: 1 }, i - 1)
+            .fromTo(panel.querySelector('[data-media]'), { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.8 }, i - 0.85)
+            .fromTo(panel.querySelector('[data-title]'), { xPercent: 30, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.7 }, i - 0.7)
         })
-        tl.to({}, { duration: 0.3 }) // short hold on the last panel
-        // first panel: clip reveal + title slide as the stack arrives
+        tl.to({}, { duration: 0.3 })
         const first = panels[0]
-        gsap.fromTo(first.querySelector('[data-clip]'), { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: stack.current, start: 'top 75%' } })
+        gsap.fromTo(first.querySelector('[data-media]'), { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: stack.current, start: 'top 75%' } })
         gsap.fromTo(first.querySelector('[data-title]'), { xPercent: 20, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 1.2, scrollTrigger: { trigger: stack.current, start: 'top 60%' } })
 
-        // professional rows: clip from the side + parallax inside the frame
+        // rows: media wipes in from the side, title slides the other way, gentle parallax
         q('[data-row]').forEach((row, i) => {
-          gsap.fromTo(row.querySelector('[data-clip]'), { clipPath: i % 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0%)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: { trigger: row, start: 'top 75%' } })
+          gsap.fromTo(row.querySelector('[data-media]'), { clipPath: i % 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0%)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: { trigger: row, start: 'top 75%' } })
           gsap.fromTo(row.querySelector('[data-title]'), { xPercent: i % 2 ? -14 : 14, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 1.3, scrollTrigger: { trigger: row, start: 'top 65%' } })
-          const img = row.querySelector('[data-parallax]')
-          if (img) gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true } })
+          gsap.fromTo(row.querySelector('[data-media]'), { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true } })
         })
       })
 
-      // Touch: light reveals only.
       mm.add(MQ.light, () => {
-        q('[data-panel], [data-row]').forEach((el) => rise(el.querySelectorAll('[data-clip], [data-title]'), { trigger: el, start: 'top 85%' }))
+        q('[data-panel], [data-row]').forEach((el) => rise(el.querySelectorAll('[data-media], [data-title]'), { trigger: el, start: 'top 85%' }))
       })
     },
     { scope: root },
@@ -219,19 +235,19 @@ export default function Projects() {
 
   return (
     <section id="projects" ref={root} aria-labelledby="projects-heading" className="bg-ink text-paper">
-      <div className="page pt-[clamp(6rem,12vw,11rem)]">
+      <div className="page pt-[clamp(5rem,10vw,9rem)]">
         <SectionHead index="05" label="Projects" id="projects-heading" tone="paper">
           {projectsHeading}
         </SectionHead>
-        <h3 className="meta mt-16 flex items-center gap-4 text-ash lg:mt-24">
+        <h3 className="meta mt-14 flex items-center gap-4 text-ash lg:mt-20">
           Full-stack applications
           <span aria-hidden className="h-px flex-1 bg-rule-inv" />
         </h3>
       </div>
 
-      <div ref={stack} className="relative mt-8 flex flex-col gap-16 lg:mt-0 lg:block lg:h-[100svh] lg:overflow-hidden">
+      <div ref={stack} className="relative mt-8 flex flex-col gap-20 lg:mt-0 lg:block lg:h-[100svh] lg:overflow-hidden">
         {fullstack.map((p, i) => (
-          <FullStackPanel key={p.id} p={p} i={i} />
+          <Panel key={p.id} p={p} i={i} />
         ))}
       </div>
 
@@ -240,19 +256,19 @@ export default function Projects() {
           Professional website work
           <span aria-hidden className="h-px flex-1 bg-rule-inv" />
         </h3>
-        <div className="mt-12 flex flex-col gap-24 lg:mt-16 lg:gap-40">
+        <div className="mt-12 flex flex-col gap-28 lg:mt-16 lg:gap-44">
           {professional.map((p, i) => (
-            <Row key={p.id} p={p} flip={i % 2 === 1} index={fullstack.length + i + 1} />
+            <Row key={p.id} p={p} flip={i % 2 === 1} n={fullstack.length + i + 1} />
           ))}
         </div>
 
-        <h3 className="meta mt-24 flex items-center gap-4 text-ash lg:mt-40">
+        <h3 className="meta mt-28 flex items-center gap-4 text-ash lg:mt-44">
           Personal project
           <span aria-hidden className="h-px flex-1 bg-rule-inv" />
         </h3>
         <div className="mt-12 lg:mt-16">
           {personal.map((p) => (
-            <Row key={p.id} p={p} flip={false} index={projects.length} />
+            <Row key={p.id} p={p} flip={false} n={projects.length} />
           ))}
         </div>
       </div>

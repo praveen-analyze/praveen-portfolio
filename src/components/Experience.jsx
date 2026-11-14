@@ -1,96 +1,131 @@
 import { useRef } from 'react'
+import { Briefcase, Code2, GraduationCap, BookOpen } from 'lucide-react'
 import { experience, experienceHeading } from '../data/experience'
 import SectionHead from './SectionHead'
+import Expander from './ui/Expander'
 import { gsap, useGSAP, MQ, rise } from '../motion/gsap'
+
+// Presentation only: a monogram drawn from the organisation's own name, and an icon per entry kind.
+const monogram = (org) =>
+  org
+    .replace(/Pvt\. Ltd\.|\./g, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 3)
+const kindIcon = { Employment: Briefcase, Internship: Code2, Training: BookOpen, Education: GraduationCap }
+const blockTone = (i, current) => (current ? 'bg-ink text-paper' : i % 2 ? 'bg-paper-2 text-ink' : 'bg-paper text-ink ring-1 ring-rule')
 
 export default function Experience() {
   const root = useRef(null)
-  const line = useRef(null)
+  const track = useRef(null)
+  const bar = useRef(null)
 
   useGSAP(
     () => {
       const q = gsap.utils.selector(root)
       const mm = gsap.matchMedia()
-      mm.add(MQ.motion, () => {
-        gsap.fromTo(line.current, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: q('[data-tl]')[0], start: 'top 65%', end: 'bottom 65%', scrub: 0.5 } })
-        q('[data-entry]').forEach((entry) => {
-          gsap
-            .timeline({ scrollTrigger: { trigger: entry, start: 'top 65%' } })
-            .from(entry.querySelector('[data-node]'), { scale: 0, duration: 0.6, ease: 'back.out(2.2)' })
-            .fromTo(entry.querySelector('[data-org]'), { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1 }, 0)
-            .fromTo(entry.querySelectorAll('[data-rest] > *'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.05 }, 0.1)
+
+      // Desktop: pinned horizontal timeline; the progress line scrubs with it.
+      mm.add(MQ.desktop, () => {
+        const distance = () => track.current.scrollWidth - track.current.parentElement.clientWidth
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: { trigger: q('[data-pin]')[0], start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
         })
-        gsap.to(q('[data-pulse]'), { scale: 2.6, autoAlpha: 0, duration: 1.8, ease: 'power2.out', repeat: -1, repeatDelay: 0.5 })
+        tl.to(track.current, { x: () => -distance() }, 0).fromTo(bar.current, { scaleX: 0 }, { scaleX: 1 }, 0)
+        // monograms drift against the travel for depth
+        q('[data-mono]').forEach((m) => tl.fromTo(m, { xPercent: 12 }, { xPercent: -12 }, 0))
       })
-      mm.add(MQ.reduced, () => {
-        gsap.set(line.current, { scaleY: 1 })
-        rise(q('[data-entry]'), { trigger: q('[data-tl]')[0], y: 0 })
+
+      mm.add(MQ.light, () => {
+        q('[data-block]').forEach((b) => rise(b, { trigger: b, y: 40 }))
+      })
+
+      mm.add(MQ.motion, () => {
+        gsap.to(q('[data-pulse]'), { scale: 2.6, autoAlpha: 0, duration: 1.8, ease: 'power2.out', repeat: -1, repeatDelay: 0.5 })
       })
     },
     { scope: root },
   )
 
   return (
-    <section id="experience" ref={root} aria-labelledby="experience-heading" className="bg-paper-2 py-[clamp(6rem,12vw,11rem)]">
-      <div className="page">
-        <SectionHead index="03" label="Experience" id="experience-heading">
-          {experienceHeading}
-        </SectionHead>
+    <section id="experience" ref={root} aria-labelledby="experience-heading" className="bg-paper">
+      <div data-pin className="flex min-h-[100svh] flex-col justify-center overflow-hidden py-[clamp(5rem,9vw,7rem)]">
+        <div className="page">
+          <SectionHead index="03" label="Experience" id="experience-heading">
+            {experienceHeading}
+          </SectionHead>
+        </div>
 
-        <ol data-tl className="relative mt-16 lg:mt-24">
-          <span aria-hidden className="absolute top-0 bottom-0 left-[5px] w-px bg-rule lg:left-[calc(25%-1px)]" />
-          <span ref={line} aria-hidden className="absolute top-0 bottom-0 left-[5px] w-px origin-top bg-accent lg:left-[calc(25%-1px)]" />
+        <ol ref={track} className="page mt-10 flex flex-col gap-4 lg:mt-14 lg:w-max lg:max-w-none lg:flex-row lg:gap-5 lg:pr-[20vw]">
+          {experience.map((item, i) => {
+            const Icon = kindIcon[item.kind]
+            const chips = [...(item.points ?? []), ...(item.tags ?? [])]
+            return (
+              <li
+                key={item.id}
+                data-block
+                className={`relative flex flex-col justify-between overflow-hidden rounded-[var(--radius-sm)] p-6 sm:p-8 lg:min-h-[30rem] lg:w-[min(36rem,44vw)] lg:shrink-0 ${blockTone(i, item.current)}`}
+              >
+                <span
+                  data-mono
+                  aria-hidden
+                  className={`pointer-events-none absolute -top-6 -right-3 font-display text-[clamp(9rem,19vw,18rem)] leading-none font-extrabold tracking-[-0.06em] [font-stretch:75%] ${item.current ? 'text-paper/10' : 'text-ink/[0.07]'}`}
+                >
+                  {monogram(item.org)}
+                </span>
 
-          {experience.map((item) => (
-            <li key={item.id} data-entry className={`relative grid gap-4 border-t border-rule py-10 pl-8 lg:grid-cols-12 lg:gap-8 lg:py-14 lg:pl-0 ${item.current ? 'border-ink' : ''}`}>
-              <span data-node aria-hidden className="absolute top-12 left-0 flex size-[11px] items-center justify-center lg:top-16 lg:left-[calc(25%-6px)]">
-                {item.current && <span data-pulse className="absolute inset-0 rounded-full bg-accent" />}
-                <span className={`relative size-[11px] rounded-full ${item.current ? 'bg-accent' : 'border border-ink bg-paper-2'}`} />
-              </span>
-
-              <div className="flex flex-wrap items-start gap-2 lg:col-span-3 lg:flex-col lg:pr-8">
-                <span className="meta text-graphite">{item.kind}</span>
-                {item.current && <span className="meta rounded-full bg-accent px-2.5 py-1 text-paper">{item.currentLabel}</span>}
-              </div>
-
-              <div className="lg:col-span-9 lg:pl-10">
-                <h3 data-org className={`text-[clamp(2rem,4.6vw,4.75rem)] font-extrabold tracking-[-0.045em] [font-stretch:76%] ${item.current ? 'text-ink' : 'text-ink/85'}`}>
-                  {item.org}
-                </h3>
-                <div data-rest>
-                  <p className="mt-3 font-display text-[clamp(1.125rem,1.4vw,1.5rem)] font-semibold tracking-[-0.02em] [font-stretch:90%]">
-                    {item.role}
-                    {item.location && <span className="font-sans font-normal text-graphite"> · {item.location}</span>}
-                  </p>
-                  {item.focus && (
-                    <p className="meta mt-4 inline-flex items-center gap-2 text-accent">
-                      <span aria-hidden className="h-px w-6 bg-accent" />
-                      {item.focus}
-                    </p>
-                  )}
-                  {item.points && (
-                    <ul className={`mt-6 grid gap-x-10 text-[0.9375rem] text-ink ${item.points.length > 6 ? 'md:grid-cols-2' : 'md:grid-cols-2'}`}>
-                      {item.points.map((p) => (
-                        <li key={p} className="border-b border-rule py-2.5">{p}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {item.summary && <p className="mt-4 text-graphite tabular">{item.summary}</p>}
-                  {item.tags && (
-                    <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1" aria-label="Technologies covered">
-                      {item.tags.map((t, i) => (
-                        <li key={t} className="meta text-ink">
-                          {t}
-                          {i < item.tags.length - 1 && <span aria-hidden className="pl-4 text-accent">/</span>}
-                        </li>
-                      ))}
-                    </ul>
+                <div className="relative flex flex-wrap items-center gap-2">
+                  <span className={`flex size-10 items-center justify-center rounded-full ${item.current ? 'bg-accent text-paper' : 'bg-ink text-paper'}`}>
+                    <Icon size={18} aria-hidden />
+                  </span>
+                  <span className={`meta ${item.current ? 'text-ash' : 'text-graphite'}`}>{item.kind}</span>
+                  {item.current && (
+                    <span className="meta relative ml-auto inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1.5 text-paper">
+                      <span className="relative flex size-2">
+                        <span data-pulse className="absolute inset-0 rounded-full bg-paper" />
+                        <span className="relative size-2 rounded-full bg-paper" />
+                      </span>
+                      {item.currentLabel}
+                    </span>
                   )}
                 </div>
-              </div>
-            </li>
-          ))}
+
+                <div className="relative mt-16 lg:mt-0">
+                  <h3 className="text-[clamp(2rem,3.6vw,3.75rem)] font-extrabold tracking-[-0.045em] [font-stretch:76%]">{item.org}</h3>
+                  <p className={`mt-2 font-medium ${item.current ? 'text-paper' : 'text-ink'}`}>
+                    {item.role}
+                    {item.location && <span className={item.current ? 'text-ash' : 'text-graphite'}> · {item.location}</span>}
+                  </p>
+                  {item.focus && <p className="meta mt-3 text-accent">{item.focus}</p>}
+
+                  {(chips.length > 0 || item.summary) && (
+                    <Expander label="Details" openLabel="Hide details" tone={item.current ? 'paper' : 'ink'} className="mt-5">
+                      {item.summary && <p className={`mb-3 text-[0.9375rem] tabular ${item.current ? 'text-ash' : 'text-graphite'}`}>{item.summary}</p>}
+                      {chips.length > 0 && (
+                        <ul className="flex flex-wrap gap-1.5" aria-label={item.points ? 'Responsibilities' : 'Technologies covered'}>
+                          {chips.map((c) => (
+                            <li key={c} className={`rounded-full border px-3 py-1 text-[0.8125rem] ${item.current ? 'border-paper/25 text-paper' : 'border-rule-strong text-ink'}`}>
+                              {c}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </Expander>
+                  )}
+                </div>
+              </li>
+            )
+          })}
         </ol>
+
+        <div className="page mt-10 hidden lg:block" aria-hidden>
+          <div className="h-px w-full bg-rule">
+            <div ref={bar} className="h-[2px] w-full origin-left -translate-y-px scale-x-0 bg-accent" />
+          </div>
+        </div>
       </div>
     </section>
   )

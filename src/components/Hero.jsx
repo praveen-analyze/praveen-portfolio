@@ -3,7 +3,7 @@ import { ArrowDownRight, Download, Mail } from 'lucide-react'
 import { hero, links } from '../data/site'
 import { ButtonLink, SocialLink } from './ui/Button'
 import { GithubIcon, LinkedinIcon } from './ui/Icons'
-import HeroVisual from '../three/HeroVisual'
+import HeroVisual, { StackFallback } from '../three/HeroVisual'
 import { handleAnchorClick } from '../hooks/useSmoothScroll'
 import { gsap, SplitText, useGSAP, MQ } from '../motion/gsap'
 
@@ -64,11 +64,8 @@ export default function Hero({ entered }) {
 
   return (
     <section id="home" ref={root} aria-labelledby="hero-heading" className="relative flex min-h-[100svh] flex-col overflow-clip pt-16">
-      <div
-        data-hero-visual
-        aria-hidden
-        className="pointer-events-none absolute top-[20%] right-[-16%] h-[50%] w-[92%] opacity-50 sm:right-[-6%] sm:w-[62%] lg:top-[8%] lg:right-[-2%] lg:h-[84%] lg:w-[58%] lg:opacity-100"
-      >
+      {/* Desktop: the 3D scene fills the hero behind the type. */}
+      <div data-hero-visual aria-hidden className="pointer-events-none absolute inset-0 top-16 hidden lg:block">
         <HeroVisual heroRef={root} />
       </div>
 
@@ -88,7 +85,7 @@ export default function Hero({ entered }) {
           id="hero-heading"
           ref={h1}
           aria-label={hero.heading}
-          className="relative mt-[clamp(1.5rem,4vh,3.5rem)] text-[length:var(--text-mega)] leading-[0.84] font-extrabold tracking-[-0.055em] [font-stretch:75%]"
+          className="relative z-10 mt-[clamp(1.5rem,4vh,3.5rem)] text-[length:var(--text-mega)] leading-[0.84] font-extrabold tracking-[-0.055em] [font-stretch:75%]"
         >
           {lines.map((words, i) => (
             <span key={i} data-line aria-hidden className={`block ${indent[i]}`}>
@@ -102,9 +99,12 @@ export default function Hero({ entered }) {
           ))}
         </h1>
 
-        <div data-hero-sub className="mt-auto grid gap-8 pt-10 lg:grid-cols-12 lg:items-end lg:gap-8">
-          <p className="measure text-lead text-ink lg:col-span-5">{hero.text}</p>
-          <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:col-start-7">
+        {/* Phones and tablets: real screenshots fanned in CSS 3D, in the flow under the heading. */}
+        <StackFallback className="-mx-4 mt-6 h-[19rem] sm:h-[24rem] lg:hidden" />
+
+        <div data-hero-sub className="relative z-10 mt-auto grid gap-6 pt-8 lg:grid-cols-12 lg:items-center lg:gap-8">
+          <p className="text-[1rem] leading-snug text-ink lg:col-span-12">{hero.text}</p>
+          <div className="flex flex-wrap items-center gap-3 lg:col-span-7">
             <ButtonLink href="#projects" onClick={handleAnchorClick} variant="accent">
               {hero.primaryCta}
               <ArrowDownRight size={18} aria-hidden className="transition-transform duration-500 group-hover:rotate-45" />
@@ -120,7 +120,7 @@ export default function Hero({ entered }) {
               </ButtonLink>
             )}
           </div>
-          <ul className="flex flex-wrap gap-x-5 lg:col-span-3 lg:justify-end" aria-label="Social links">
+          <ul className="flex flex-wrap gap-x-5 lg:col-span-5 lg:justify-end" aria-label="Social links">
             <li><SocialLink href={links.github} label="GitHub"><GithubIcon size={15} /></SocialLink></li>
             <li><SocialLink href={links.linkedin} label="LinkedIn"><LinkedinIcon size={15} /></SocialLink></li>
             <li><SocialLink href={links.email ? `mailto:${links.email}` : null} label="Email"><Mail size={15} aria-hidden /></SocialLink></li>
