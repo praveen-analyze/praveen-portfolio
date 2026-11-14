@@ -1,5 +1,4 @@
 import { useRef } from 'react'
-import { m } from 'framer-motion'
 import { matches, MQ } from '../../motion/gsap'
 
 /**
@@ -32,7 +31,7 @@ export function Magnetic({ children, strength = 0.28, className = '' }) {
 }
 
 const base =
-  'group relative inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 text-[0.9375rem] font-medium select-none transition-colors duration-300'
+  'group relative inline-flex min-h-12 active:scale-[0.96] transition-[color,background-color,border-color,scale] items-center justify-center gap-3 rounded-full px-6 text-[0.9375rem] font-medium select-none duration-300'
 
 const variants = {
   ink: 'bg-ink text-paper hover:bg-accent',
@@ -43,7 +42,6 @@ const variants = {
   disabled: 'border border-dashed border-rule-strong text-graphite cursor-not-allowed',
 }
 
-const press = { whileTap: { scale: 0.96 }, transition: { type: 'spring', stiffness: 420, damping: 28 } }
 
 export function ButtonLink({ variant = 'ink', disabled, magnetic = true, children, className = '', ...props }) {
   if (disabled) {
@@ -54,9 +52,9 @@ export function ButtonLink({ variant = 'ink', disabled, magnetic = true, childre
     )
   }
   const a = (
-    <m.a {...press} className={`${base} ${variants[variant]} ${className}`} {...props}>
+    <a className={`${base} ${variants[variant]} ${className}`} {...props}>
       {children}
-    </m.a>
+    </a>
   )
   return magnetic ? <Magnetic>{a}</Magnetic> : a
 }
@@ -64,14 +62,13 @@ export function ButtonLink({ variant = 'ink', disabled, magnetic = true, childre
 export function Button({ variant = 'ink', children, className = '', disabled, ...props }) {
   return (
     <Magnetic>
-      <m.button
-        {...(disabled ? {} : press)}
+      <button
         disabled={disabled}
         className={`${base} ${variants[variant]} disabled:cursor-wait disabled:opacity-70 ${className}`}
         {...props}
       >
         {children}
-      </m.button>
+      </button>
     </Magnetic>
   )
 }

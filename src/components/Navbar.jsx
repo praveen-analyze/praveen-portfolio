@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, m } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { nav, navCta, person } from '../data/site'
 import { useScrollSpy } from '../hooks/useScrollSpy'
@@ -119,16 +118,11 @@ export default function Navbar() {
         </div>
       </header>
 
-      <AnimatePresence>
-        {open && (
-          <m.nav
+      {open && (
+          <nav
             id="mobile-menu"
             aria-label="Mobile"
-            initial={{ clipPath: 'inset(0 0 100% 0)' }}
-            animate={{ clipPath: 'inset(0 0 0% 0)' }}
-            exit={{ clipPath: 'inset(0 0 100% 0)' }}
-            transition={{ duration: 0.6, ease: [0.87, 0, 0.13, 1] }}
-            className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col justify-between overflow-y-auto bg-ink text-paper lg:hidden"
+            className="menu-in fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col justify-between overflow-y-auto bg-ink text-paper lg:hidden"
           >
             <ul className="page pt-6">
               {nav.map((item, i) => (
@@ -152,9 +146,8 @@ export default function Navbar() {
                 <ArrowUpRight size={18} aria-hidden />
               </a>
             </div>
-          </m.nav>
+          </nav>
         )}
-      </AnimatePresence>
     </>
   )
 }

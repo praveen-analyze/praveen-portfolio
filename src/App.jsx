@@ -1,5 +1,4 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Preloader from './components/Preloader'
@@ -48,8 +47,7 @@ export default function App() {
   }, [ready])
 
   return (
-    <LazyMotion features={domAnimation} strict>
-      <MotionConfig reducedMotion="user">
+    <>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[95] focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:text-paper"
@@ -67,7 +65,6 @@ export default function App() {
             </Suspense>
           )}
         </main>
-      </MotionConfig>
-    </LazyMotion>
+    </>
   )
 }

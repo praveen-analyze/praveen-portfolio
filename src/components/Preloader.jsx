@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { person } from '../data/site'
-import { gsap, useGSAP, isReducedMotion } from '../motion/gsap'
+import { gsap, useGSAP, matches, MQ } from '../motion/gsap'
 
 /**
  * Short page entrance: the name and a progress line that tracks real readiness
@@ -10,10 +10,11 @@ import { gsap, useGSAP, isReducedMotion } from '../motion/gsap'
 export default function Preloader({ onDone }) {
   const root = useRef(null)
   const line = useRef(null)
-  const [gone, setGone] = useState(false)
+  const [gone, setGone] = useState(() => !matches(MQ.desktop))
 
   useGSAP(() => {
-    if (isReducedMotion()) {
+    // Desktop-only moment: touch devices and reduced motion go straight to the page (faster LCP).
+    if (!matches(MQ.desktop)) {
       setGone(true)
       onDone?.()
       return

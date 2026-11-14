@@ -21,7 +21,6 @@ export default defineConfig({
         // Keep animation libraries in their own cacheable chunks.
         manualChunks(id) {
           if (id.includes('node_modules/gsap') || id.includes('node_modules/@gsap')) return 'gsap'
-          if (id.includes('node_modules/framer-motion') || id.includes('node_modules/motion-')) return 'motion'
         },
       },
     },

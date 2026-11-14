@@ -39,9 +39,13 @@ export default function Hero({ entered }) {
         const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
         tl.from(split.words, { yPercent: 110, duration: 1.3, stagger: 0.07 })
           .from(q('[data-hero-meta]'), { autoAlpha: 0, y: 12, duration: 0.8, stagger: 0.08 }, 0.15)
-          .from(q('[data-hero-sub] > *'), { autoAlpha: 0, y: 24, duration: 1, stagger: 0.08 }, 0.55)
           .from(q('[data-hero-visual]'), { autoAlpha: 0, scale: 0.94, duration: 1.6 }, 0.2)
         return () => split.revert()
+      })
+
+      // Supporting copy is the mobile LCP element: only animate it on desktop, where the preloader already covers load.
+      mm.add(MQ.desktop, () => {
+        gsap.from(q('[data-hero-sub] > *'), { autoAlpha: 0, y: 24, duration: 1, stagger: 0.08, delay: 0.55 })
       })
 
       // Hero → About: the heading scales down and drifts sideways (scrubbed).
