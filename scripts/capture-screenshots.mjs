@@ -20,7 +20,8 @@ const views = [
 
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'msedge' });
-for (const site of sites) {
+const only = process.env.ONLY?.split(',') // e.g. ONLY=pprs
+for (const site of sites.filter((x) => !only || only.includes(x.id))) {
   for (const v of views) {
     const page = await browser.newPage({
       viewport: { width: v.width, height: v.height },
@@ -29,7 +30,7 @@ for (const site of sites) {
     });
     try {
       await page.goto(site.url, { waitUntil: 'networkidle', timeout: 90000 }).catch(() => {});
-      await page.waitForTimeout(4000); // let hero sliders / fonts settle
+      await page.waitForTimeout(8000); // let hero sliders / fonts settle
       // close common cookie / popup overlays if present
       await page.keyboard.press('Escape').catch(() => {});
       const buf = await page.screenshot({ type: 'png' });

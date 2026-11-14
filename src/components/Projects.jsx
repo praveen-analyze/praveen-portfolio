@@ -175,11 +175,13 @@ function Panel({ p, i }) {
 function Row({ p, n, flip }) {
   const Visual = visuals[p.id]
   return (
-    <article data-row aria-labelledby={`project-${p.id}`} className="relative grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-0">
-      <div data-media className={`lg:col-span-8 ${flip ? 'lg:order-2 lg:col-start-5' : ''}`}>
+    // Media and copy share grid row 1 on desktop, so the copy overlaps the media's edge
+    // while staying inside the 12 columns (no negative margins pushing it off-screen).
+    <article data-row aria-labelledby={`project-${p.id}`} className="relative grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-x-6 lg:gap-y-0">
+      <div data-media className={`lg:row-start-1 ${flip ? 'lg:col-[5/span_8]' : 'lg:col-[1/span_8]'}`}>
         <Visual p={p} />
       </div>
-      <div className={`relative z-10 lg:col-span-5 ${flip ? 'lg:order-1 lg:-mr-[25%]' : 'lg:-ml-[25%]'}`}>
+      <div className={`relative z-10 lg:row-start-1 ${flip ? 'lg:col-[1/span_5]' : 'lg:col-[8/span_5]'}`}>
         <div className="lg:rounded-[var(--radius-sm)] lg:bg-ink lg:p-8">
           <Copy p={p} n={n} />
         </div>
@@ -220,7 +222,7 @@ export default function Projects() {
 
         // rows: media wipes in from the side, title slides the other way, gentle parallax
         q('[data-row]').forEach((row, i) => {
-          gsap.fromTo(row.querySelector('[data-media]'), { clipPath: i % 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0%)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: { trigger: row, start: 'top 75%' } })
+          gsap.fromTo(row.querySelector('[data-media]'), { clipPath: i % 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0%)', duration: 1.5, ease: 'expo.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: row, start: 'top 75%' } })
           gsap.fromTo(row.querySelector('[data-title]'), { xPercent: i % 2 ? -14 : 14, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 1.3, scrollTrigger: { trigger: row, start: 'top 65%' } })
           gsap.fromTo(row.querySelector('[data-media]'), { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true } })
         })

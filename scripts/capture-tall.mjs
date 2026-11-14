@@ -17,7 +17,8 @@ const views = [
   { name: 'mobile-tall', width: 390, height: 844, scale: 2, outW: 520, maxH: 3200 },
 ]
 const b = await chromium.launch({ channel: process.env.PW_CHANNEL || 'msedge' })
-for (const s of sites) {
+const only = process.env.ONLY?.split(',') // e.g. ONLY=pprs
+for (const s of sites.filter((x) => !only || only.includes(x.id))) {
   for (const v of views) {
     const page = await b.newPage({ viewport: { width: v.width, height: v.height }, deviceScaleFactor: v.scale, isMobile: v.name.startsWith('mobile') })
     try {
