@@ -7,7 +7,7 @@ import Services from './Services'
 import Contact from './Contact'
 import Footer from './Footer'
 
-/** Everything after the hero, split into its own chunk so the first paint stays light. */
+/** Everything after the hero, in its own chunk so the first paint stays light. */
 export default function BelowFold() {
   return (
     <>

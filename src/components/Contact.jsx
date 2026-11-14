@@ -4,13 +4,11 @@ import { ArrowUpRight, Check, CircleAlert, LoaderCircle, Mail, Send } from 'luci
 import { contact, links } from '../data/site'
 import { GithubIcon, LinkedinIcon } from './ui/Icons'
 import { Button } from './ui/Button'
-import { sectionIntro, gsap, useGSAP, MQ } from '../motion/gsap'
+import { gsap, useGSAP, MQ, matches, rise } from '../motion/gsap'
 
-// Configure in .env (see .env.example / README). Works with Formspree, Web3Forms,
-// Getform or any endpoint that accepts a JSON POST.
+// Configure in .env (see .env.example / README). Any endpoint that accepts a JSON POST.
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT || ''
-const ACCESS_KEY = import.meta.env.VITE_FORM_ACCESS_KEY || '' // e.g. Web3Forms access_key
-
+const ACCESS_KEY = import.meta.env.VITE_FORM_ACCESS_KEY || ''
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const fields = [
@@ -30,8 +28,51 @@ function validate(v) {
   else if (v.message.trim().length < 10) e.message = 'Please add a little more detail (at least 10 characters).'
   return e
 }
-
 const empty = { name: '', email: '', subject: '', message: '' }
+
+/** Giant heading whose letters thicken and widen near the cursor (variable font axes). */
+function ReactiveHeading({ text }) {
+  const ref = useRef(null)
+  const raf = useRef(0)
+  const onMove = (e) => {
+    if (!matches(MQ.desktop)) return
+    cancelAnimationFrame(raf.current)
+    raf.current = requestAnimationFrame(() => {
+      ref.current?.querySelectorAll('[data-ch]').forEach((ch) => {
+        const r = ch.getBoundingClientRect()
+        const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2))
+        const t = Math.max(0, 1 - d / 320)
+        ch.style.fontWeight = String(Math.round(500 + t * 300))
+        ch.style.fontStretch = `${Math.round(75 + t * 25)}%`
+      })
+    })
+  }
+  const reset = () => ref.current?.querySelectorAll('[data-ch]').forEach((ch) => {
+    ch.style.fontWeight = ''
+    ch.style.fontStretch = ''
+  })
+  return (
+    <h2
+      id="contact-heading"
+      ref={ref}
+      aria-label={text}
+      onPointerMove={onMove}
+      onPointerLeave={reset}
+      className="text-[clamp(3rem,9.6vw,11rem)] leading-[0.86] font-medium tracking-[-0.05em] [font-stretch:75%]"
+    >
+      {text.split(' ').map((word, wi) => (
+        <span key={wi} aria-hidden data-word className="inline-block whitespace-nowrap">
+          {[...word].map((c, ci) => (
+            <span key={ci} data-ch className="inline-block transition-[font-weight,font-stretch] duration-300 ease-out">
+              {c}
+            </span>
+          ))}
+          {' '}
+        </span>
+      ))}
+    </h2>
+  )
+}
 
 export default function Contact() {
   const root = useRef(null)
@@ -39,22 +80,15 @@ export default function Contact() {
   const [values, setValues] = useState(empty)
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
-  const [status, setStatus] = useState('idle') // idle | sending | success | error | unconfigured
+  const [status, setStatus] = useState('idle')
 
   useGSAP(
     () => {
       const q = gsap.utils.selector(root)
-      sectionIntro({ heading: q('h2')[0], body: q('[data-reveal]') })
       const mm = gsap.matchMedia()
       mm.add(MQ.motion, () => {
-        gsap.from(q('[data-field]'), {
-          autoAlpha: 0,
-          y: 26,
-          duration: 0.9,
-          stagger: 0.07,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: formRef.current, start: 'top 82%', once: true },
-        })
+        gsap.from(q('[data-word]'), { yPercent: 60, autoAlpha: 0, duration: 1.2, stagger: 0.07, scrollTrigger: { trigger: root.current, start: 'top 70%', once: true } })
+        rise(q('[data-field]'), { trigger: formRef.current, start: 'top 85%' })
       })
     },
     { scope: root },
@@ -70,7 +104,6 @@ export default function Contact() {
     setTouched((t) => ({ ...t, [e.target.name]: true }))
     setErrors(validate(values))
   }
-
   const onSubmit = async (e) => {
     e.preventDefault()
     const errs = validate(values)
@@ -80,10 +113,7 @@ export default function Contact() {
       formRef.current?.querySelector(`[name="${Object.keys(errs)[0]}"]`)?.focus()
       return
     }
-    if (!ENDPOINT) {
-      setStatus('unconfigured')
-      return
-    }
+    if (!ENDPOINT) return setStatus('unconfigured')
     setStatus('sending')
     try {
       const res = await fetch(ENDPOINT, {
@@ -105,106 +135,74 @@ export default function Contact() {
     : null
 
   const channels = [
-    { label: 'Email', value: links.email ?? 'Email address coming soon', href: links.email ? `mailto:${links.email}` : null, icon: <Mail size={20} aria-hidden /> },
-    { label: 'LinkedIn', value: links.linkedin ? 'Connect on LinkedIn' : 'Profile link coming soon', href: links.linkedin, icon: <LinkedinIcon size={19} /> },
-    { label: 'GitHub', value: links.github?.replace('https://', ''), href: links.github, icon: <GithubIcon size={19} /> },
+    { label: 'Email', value: links.email ?? 'Email address coming soon', href: links.email ? `mailto:${links.email}` : null, icon: <Mail size={18} aria-hidden /> },
+    { label: 'LinkedIn', value: links.linkedin ? 'Connect on LinkedIn' : 'Profile link coming soon', href: links.linkedin, icon: <LinkedinIcon size={17} /> },
+    { label: 'GitHub', value: links.github?.replace('https://', ''), href: links.github, icon: <GithubIcon size={17} /> },
   ]
 
-  return (
-    <section id="contact" ref={root} aria-labelledby="contact-heading" className="section-pad">
-      <div className="container-page grid gap-16 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-5">
-          <h2 id="contact-heading" className="text-h2 text-fg">
-            {contact.heading}
-          </h2>
-          <p data-reveal className="measure mt-7 text-lead text-muted">
-            {contact.text}
-          </p>
+  const statusBox = 'flex gap-3 rounded-[var(--radius-sm)] bg-paper p-4 text-ink'
 
-          <ul data-reveal className="mt-12 divide-y divide-line border-y border-line">
-            {channels.map((c) => {
-              const inner = (
-                <>
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line text-fg">{c.icon}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="label block text-muted">{c.label}</span>
-                    <span className={`block truncate pt-0.5 ${c.href ? 'text-fg' : 'text-muted italic'}`}>{c.value}</span>
-                  </span>
-                  {c.href && (
-                    <ArrowUpRight size={20} aria-hidden className="shrink-0 text-muted transition-[color,transform] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
-                  )}
-                </>
-              )
-              return (
-                <li key={c.label}>
-                  {c.href ? (
-                    <a
-                      href={c.href}
-                      {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      className="group flex min-h-[4.5rem] items-center gap-4 py-3"
-                    >
-                      {inner}
-                    </a>
-                  ) : (
-                    <div className="flex min-h-[4.5rem] items-center gap-4 py-3">{inner}</div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+  return (
+    <section id="contact" ref={root} aria-labelledby="contact-heading" className="bg-accent py-[clamp(6rem,12vw,11rem)] text-paper">
+      <div className="page">
+        <p className="meta flex items-center gap-3 text-accent-soft">
+          <span className="tabular">(07)</span>
+          <span aria-hidden className="h-px w-8 bg-current opacity-60" />
+          Contact
+        </p>
+        <div className="mt-6">
+          <ReactiveHeading text={contact.heading} />
         </div>
 
-        <div className="lg:col-span-6 lg:col-start-7">
-          <form ref={formRef} noValidate onSubmit={onSubmit} aria-describedby="form-status" className="rounded-[var(--radius-card)] border border-line bg-card p-6 sm:p-10">
-            <div className="grid gap-6 sm:grid-cols-2">
+        <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-4">
+            <p className="text-lead text-paper">{contact.text}</p>
+            <ul className="mt-10 border-t border-paper/30">
+              {channels.map((c) => {
+                const inner = (
+                  <>
+                    <span className="text-paper">{c.icon}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="meta block text-accent-soft">{c.label}</span>
+                      <span className={`block truncate ${c.href ? 'text-paper' : 'text-accent-soft italic'}`}>{c.value}</span>
+                    </span>
+                    {c.href && <ArrowUpRight size={20} aria-hidden className="shrink-0 transition-transform duration-500 group-hover:rotate-45" />}
+                  </>
+                )
+                return (
+                  <li key={c.label} className="border-b border-paper/30">
+                    {c.href ? (
+                      <a href={c.href} {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="group flex min-h-16 items-center gap-4 py-3">
+                        {inner}
+                      </a>
+                    ) : (
+                      <div className="flex min-h-16 items-center gap-4 py-3">{inner}</div>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+
+          <form ref={formRef} noValidate onSubmit={onSubmit} aria-describedby="form-status" className="lg:col-span-7 lg:col-start-6">
+            <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
               {fields.map((f) => {
                 const err = touched[f.name] && errors[f.name]
                 const id = `cf-${f.name}`
-                const cls = `mt-2 block w-full rounded-[10px] border bg-ink px-4 text-fg placeholder:text-muted/60 transition-colors duration-200 outline-none focus:border-accent ${
-                  err ? 'border-[#ff8a8a]' : 'border-line-strong hover:border-white/30'
-                }`
+                const cls = `mt-1 block w-full border-0 border-b-2 bg-transparent px-0 text-[1.125rem] text-paper outline-none transition-colors duration-200 focus:border-paper ${
+                  err ? 'border-paper' : 'border-paper/40 hover:border-paper/70'
+                } [&:focus-visible]:outline-none`
                 return (
                   <div key={f.name} data-field className={f.type === 'textarea' || f.name === 'subject' ? 'sm:col-span-2' : ''}>
-                    <label htmlFor={id} className="text-[0.9375rem] font-medium text-fg">
-                      {f.label}
-                    </label>
+                    <label htmlFor={id} className="meta text-accent-soft">{f.label}</label>
                     {f.type === 'textarea' ? (
-                      <textarea
-                        id={id}
-                        name={f.name}
-                        rows={6}
-                        value={values[f.name]}
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        required
-                        aria-invalid={!!err}
-                        aria-describedby={err ? `${id}-err` : undefined}
-                        className={`${cls} resize-y py-3`}
-                      />
+                      <textarea id={id} name={f.name} rows={4} value={values[f.name]} onChange={onChange} onBlur={onBlur} required aria-invalid={!!err} aria-describedby={err ? `${id}-err` : undefined} className={`${cls} resize-y py-2`} />
                     ) : (
-                      <input
-                        id={id}
-                        name={f.name}
-                        type={f.type}
-                        autoComplete={f.autoComplete}
-                        value={values[f.name]}
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        required
-                        aria-invalid={!!err}
-                        aria-describedby={err ? `${id}-err` : undefined}
-                        className={`${cls} h-12`}
-                      />
+                      <input id={id} name={f.name} type={f.type} autoComplete={f.autoComplete} value={values[f.name]} onChange={onChange} onBlur={onBlur} required aria-invalid={!!err} aria-describedby={err ? `${id}-err` : undefined} className={`${cls} h-12`} />
                     )}
                     <AnimatePresence initial={false}>
                       {err && (
-                        <m.p
-                          id={`${id}-err`}
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="flex items-center gap-1.5 pt-2 text-[0.875rem] text-[#ff9b9b]"
-                        >
+                        <m.p id={`${id}-err`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="flex items-center gap-1.5 pt-2 text-[0.875rem] font-medium text-paper">
                           <CircleAlert size={15} aria-hidden className="shrink-0" />
                           {err}
                         </m.p>
@@ -215,8 +213,8 @@ export default function Contact() {
               })}
             </div>
 
-            <div data-field className="mt-8 flex flex-wrap items-center gap-4">
-              <Button type="submit" disabled={status === 'sending'} aria-busy={status === 'sending'}>
+            <div data-field className="mt-10">
+              <Button type="submit" variant="paper" disabled={status === 'sending'} aria-busy={status === 'sending'} className="min-h-14 px-8 text-base">
                 {status === 'sending' ? (
                   <>
                     <LoaderCircle size={18} aria-hidden className="animate-spin" />
@@ -234,22 +232,19 @@ export default function Contact() {
             <div id="form-status" role="status" aria-live="polite" className="mt-6">
               <AnimatePresence mode="wait">
                 {status === 'success' && (
-                  <m.div key="ok" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex gap-3 rounded-[10px] border border-accent/40 bg-accent/[0.07] p-4 text-fg">
+                  <m.div key="ok" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={statusBox}>
                     <Check size={20} aria-hidden className="mt-0.5 shrink-0 text-accent" />
                     <p>Thanks! Your message was sent. I'll get back to you soon.</p>
                   </m.div>
                 )}
                 {status === 'error' && (
-                  <m.div key="err" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex gap-3 rounded-[10px] border border-[#ff8a8a]/50 bg-[#ff8a8a]/[0.06] p-4 text-fg">
-                    <CircleAlert size={20} aria-hidden className="mt-0.5 shrink-0 text-[#ff9b9b]" />
+                  <m.div key="err" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={statusBox}>
+                    <CircleAlert size={20} aria-hidden className="mt-0.5 shrink-0 text-[#b3261e]" />
                     <p>
                       Your message couldn't be sent. Please check your connection and try again
                       {mailto ? (
                         <>
-                          , or{' '}
-                          <a href={mailto} className="text-accent underline">
-                            email me directly
-                          </a>
+                          , or <a href={mailto} className="text-accent underline">email me directly</a>
                         </>
                       ) : null}
                       .
@@ -257,21 +252,16 @@ export default function Contact() {
                   </m.div>
                 )}
                 {status === 'unconfigured' && (
-                  <m.div key="unc" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex gap-3 rounded-[10px] border border-line-strong bg-white/[0.03] p-4 text-fg">
-                    <CircleAlert size={20} aria-hidden className="mt-0.5 shrink-0 text-muted" />
+                  <m.div key="unc" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={statusBox}>
+                    <CircleAlert size={20} aria-hidden className="mt-0.5 shrink-0 text-graphite" />
                     <p>
                       This form isn't connected yet, so your message was not sent.{' '}
                       {mailto ? (
-                        <a href={mailto} className="text-accent underline">
-                          Send it by email instead
-                        </a>
+                        <a href={mailto} className="text-accent underline">Send it by email instead</a>
                       ) : (
                         <>
                           Please reach out on{' '}
-                          <a href={links.github} target="_blank" rel="noopener noreferrer" className="text-accent underline">
-                            GitHub
-                          </a>{' '}
-                          for now.
+                          <a href={links.github} target="_blank" rel="noopener noreferrer" className="text-accent underline">GitHub</a> for now.
                         </>
                       )}
                     </p>

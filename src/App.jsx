@@ -2,6 +2,8 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
+import Preloader from './components/Preloader'
+import Cursor from './components/Cursor'
 import { useSmoothScroll, scrollToId } from './hooks/useSmoothScroll'
 import { ScrollTrigger } from './motion/gsap'
 
@@ -9,10 +11,10 @@ const BelowFold = lazy(() => import('./components/BelowFold'))
 
 export default function App() {
   useSmoothScroll()
+  const [entered, setEntered] = useState(false)
   const [ready, setReady] = useState(false)
 
-  // Mount below-the-fold sections on first intent (scroll, touch, key, nav click),
-  // immediately for a #hash deep link, or after 6s at the latest. Keeps first load light.
+  // Mount below-the-fold sections on first intent, for a #hash deep link, or after 6s.
   useEffect(() => {
     const hash = window.location.hash.slice(1)
     if (hash && hash !== 'home') return setReady(true)
@@ -26,17 +28,22 @@ export default function App() {
     }
   }, [])
 
-  // Recalculate trigger positions once the rest of the page, fonts and images have settled.
+  // Re-measure pins and triggers once sections, fonts and images have settled.
   useEffect(() => {
     if (!ready) return undefined
     const refresh = () => ScrollTrigger.refresh()
+    const t1 = setTimeout(refresh, 300)
     document.fonts?.ready.then(refresh)
     window.addEventListener('load', refresh)
+    const onImg = (e) => e.target.tagName === 'IMG' && ScrollTrigger.refresh()
+    document.addEventListener('load', onImg, true)
     const hash = window.location.hash.slice(1)
-    const t = hash && hash !== 'home' ? setTimeout(() => scrollToId(hash, { focus: false }), 500) : null
+    const t2 = hash && hash !== 'home' ? setTimeout(() => scrollToId(hash, { focus: false }), 600) : null
     return () => {
+      clearTimeout(t1)
+      clearTimeout(t2)
       window.removeEventListener('load', refresh)
-      clearTimeout(t)
+      document.removeEventListener('load', onImg, true)
     }
   }, [ready])
 
@@ -45,19 +52,21 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:text-accent-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[95] focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:text-paper"
         >
           Skip to content
         </a>
+        <Preloader onDone={() => setEntered(true)} />
+        <Cursor />
         <Navbar />
         <main id="main">
-          <Hero />
+          <Hero entered={entered} />
+          {ready && (
+            <Suspense fallback={<div style={{ minHeight: '100vh' }} aria-hidden />}>
+              <BelowFold />
+            </Suspense>
+          )}
         </main>
-        {ready && (
-          <Suspense fallback={<div style={{ minHeight: '100vh' }} aria-hidden />}>
-            <BelowFold />
-          </Suspense>
-        )}
       </MotionConfig>
     </LazyMotion>
   )

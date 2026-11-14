@@ -1,68 +1,105 @@
+import { useRef } from 'react'
 import { m } from 'framer-motion'
+import { matches, MQ } from '../../motion/gsap'
 
-const base =
-  'group relative inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 text-[0.9375rem] font-medium tracking-[-0.005em] transition-colors duration-200 select-none'
-
-const variants = {
-  primary: 'bg-accent text-accent-ink hover:bg-[#c8ff7f]',
-  ghost: 'border border-line-strong text-fg hover:border-fg/40 hover:bg-white/[0.04]',
-  disabled: 'border border-dashed border-line-strong text-muted cursor-not-allowed',
+/**
+ * Magnetic wrapper (desktop + fine pointer only): the child drifts toward the cursor.
+ * Transform only. Framer Motion handles the spring so GSAP never touches these nodes.
+ */
+export function Magnetic({ children, strength = 0.28, className = '' }) {
+  const ref = useRef(null)
+  const onMove = (e) => {
+    if (!matches(MQ.desktop)) return
+    const el = ref.current
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--mx', `${(e.clientX - (r.left + r.width / 2)) * strength}px`)
+    el.style.setProperty('--my', `${(e.clientY - (r.top + r.height / 2)) * strength}px`)
+  }
+  const onLeave = () => {
+    ref.current?.style.setProperty('--mx', '0px')
+    ref.current?.style.setProperty('--my', '0px')
+  }
+  return (
+    <span
+      ref={ref}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className={`inline-flex translate-x-[var(--mx,0px)] translate-y-[var(--my,0px)] transition-transform duration-500 ease-[var(--ease-out-expo)] ${className}`}
+    >
+      {children}
+    </span>
+  )
 }
 
-const press = { whileHover: { y: -2 }, whileTap: { scale: 0.97, y: 0 }, transition: { type: 'spring', stiffness: 420, damping: 28 } }
+const base =
+  'group relative inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 text-[0.9375rem] font-medium select-none transition-colors duration-300'
 
-/** Link styled as a button. Pass `disabled` to render an inert span (e.g. resume not yet supplied). */
-export function ButtonLink({ variant = 'primary', disabled, children, className = '', ...props }) {
+const variants = {
+  ink: 'bg-ink text-paper hover:bg-accent',
+  accent: 'bg-accent text-paper hover:bg-ink',
+  paper: 'bg-paper text-ink hover:bg-ink hover:text-paper',
+  line: 'border border-rule-strong text-ink hover:border-ink hover:bg-ink hover:text-paper',
+  'line-inv': 'border border-paper/40 text-paper hover:bg-paper hover:text-ink',
+  disabled: 'border border-dashed border-rule-strong text-graphite cursor-not-allowed',
+}
+
+const press = { whileTap: { scale: 0.96 }, transition: { type: 'spring', stiffness: 420, damping: 28 } }
+
+export function ButtonLink({ variant = 'ink', disabled, magnetic = true, children, className = '', ...props }) {
   if (disabled) {
     return (
-      <span role="link" aria-disabled="true" className={`${base} ${variants.disabled} ${className}`}>
+      <span role="link" aria-disabled="true" className={`${base} ${variants.disabled} ${className}`} {...props}>
         {children}
       </span>
     )
   }
-  return (
+  const a = (
     <m.a {...press} className={`${base} ${variants[variant]} ${className}`} {...props}>
       {children}
     </m.a>
   )
+  return magnetic ? <Magnetic>{a}</Magnetic> : a
 }
 
-export function Button({ variant = 'primary', children, className = '', disabled, ...props }) {
+export function Button({ variant = 'ink', children, className = '', disabled, ...props }) {
   return (
-    <m.button
-      {...(disabled ? {} : press)}
-      disabled={disabled}
-      className={`${base} ${variants[variant]} disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
-      {...props}
-    >
-      {children}
-    </m.button>
+    <Magnetic>
+      <m.button
+        {...(disabled ? {} : press)}
+        disabled={disabled}
+        className={`${base} ${variants[variant]} disabled:cursor-wait disabled:opacity-70 ${className}`}
+        {...props}
+      >
+        {children}
+      </m.button>
+    </Magnetic>
   )
 }
 
-/** Round icon link for social profiles (44px+ target). */
-export function IconLink({ href, label, children, disabledHint }) {
-  const cls =
-    'inline-flex size-12 items-center justify-center rounded-full border border-line text-muted transition-colors duration-200'
+/** Text-style social link; disabled (with reason) when the URL is not supplied yet. */
+export function SocialLink({ href, label, children, tone = 'ink' }) {
+  const cls = `meta inline-flex min-h-11 items-center gap-2 ${tone === 'ink' ? 'text-ink' : 'text-paper'}`
   if (!href) {
     return (
-      <span role="link" aria-disabled="true" aria-label={`${label} (${disabledHint ?? 'coming soon'})`} title={`${label}: ${disabledHint ?? 'coming soon'}`} className={`${cls} opacity-45 cursor-not-allowed`}>
+      <span role="link" aria-disabled="true" title={`${label}: coming soon`} className={`${cls} cursor-not-allowed opacity-50`}>
         {children}
+        {label}
+        <span className="sr-only"> (coming soon)</span>
       </span>
     )
   }
   const external = href.startsWith('http')
   return (
-    <m.a
+    <a
       href={href}
-      aria-label={label}
-      title={label}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      whileHover={{ y: -2 }}
-      whileTap={{ scale: 0.94 }}
-      className={`${cls} hover:border-accent/60 hover:text-accent`}
+      className={`${cls} group`}
     >
       {children}
-    </m.a>
+      <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-500 ease-[var(--ease-out-expo)] group-hover:bg-[length:100%_1px]">
+        {label}
+      </span>
+      {external && <span className="sr-only"> (opens in a new tab)</span>}
+    </a>
   )
 }

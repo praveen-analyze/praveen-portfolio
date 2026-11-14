@@ -1,58 +1,44 @@
 import { ArrowUp, Mail } from 'lucide-react'
-import { m } from 'framer-motion'
 import { footer, links, person } from '../data/site'
-import { IconLink } from './ui/Button'
+import { SocialLink, Magnetic } from './ui/Button'
 import { GithubIcon, LinkedinIcon } from './ui/Icons'
 import { scrollToId } from '../hooks/useSmoothScroll'
 
 export default function Footer() {
   const year = new Date().getFullYear()
   return (
-    <footer className="border-t border-line">
-      <div className="container-page flex flex-col gap-10 py-14 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold tracking-[-0.03em] text-fg">
-            {person.logo}
-            <span className="text-accent">.</span>
-          </p>
-          <p className="mt-3 text-muted">{footer.credit}</p>
-          <p className="mt-1 text-[0.875rem] text-muted/80 tabular">
-            © {year} {person.name}
-          </p>
+    <footer className="overflow-hidden bg-ink text-paper">
+      <div className="page pt-16 pb-8">
+        <div className="flex flex-col gap-8 border-b border-rule-inv pb-10 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-lead">{footer.credit}</p>
+            <p className="meta mt-2 tabular text-ash">© {year} {person.name}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <ul className="flex flex-wrap gap-x-5" aria-label="Social links">
+              <li><SocialLink tone="paper" href={links.github} label="GitHub"><GithubIcon size={15} /></SocialLink></li>
+              <li><SocialLink tone="paper" href={links.linkedin} label="LinkedIn"><LinkedinIcon size={15} /></SocialLink></li>
+              <li><SocialLink tone="paper" href={links.email ? `mailto:${links.email}` : null} label="Email"><Mail size={15} aria-hidden /></SocialLink></li>
+            </ul>
+            <Magnetic>
+              <button
+                type="button"
+                onClick={() => {
+                  scrollToId('top')
+                  document.querySelector('header a')?.focus({ preventScroll: true })
+                }}
+                className="group inline-flex min-h-12 items-center gap-2 rounded-full border border-paper/40 px-5 text-[0.9375rem] transition-colors duration-300 hover:bg-paper hover:text-ink"
+              >
+                {footer.backToTop}
+                <ArrowUp size={17} aria-hidden className="transition-transform duration-500 group-hover:-translate-y-0.5" />
+              </button>
+            </Magnetic>
+          </div>
         </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <ul className="flex items-center gap-2" aria-label="Social links">
-            <li>
-              <IconLink href={links.github} label="GitHub">
-                <GithubIcon size={19} />
-              </IconLink>
-            </li>
-            <li>
-              <IconLink href={links.linkedin} label="LinkedIn">
-                <LinkedinIcon size={19} />
-              </IconLink>
-            </li>
-            <li>
-              <IconLink href={links.email ? `mailto:${links.email}` : null} label="Email">
-                <Mail size={19} aria-hidden />
-              </IconLink>
-            </li>
-          </ul>
-          <m.button
-            type="button"
-            onClick={() => {
-              scrollToId('top')
-              document.querySelector('header a')?.focus({ preventScroll: true })
-            }}
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.96 }}
-            className="group inline-flex min-h-12 items-center gap-2 rounded-full border border-line-strong px-5 text-[0.9375rem] text-fg hover:border-accent/60"
-          >
-            {footer.backToTop}
-            <ArrowUp size={17} aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5" />
-          </m.button>
-        </div>
+        <p aria-hidden className="mt-6 font-display text-[23.5vw] leading-[0.78] font-extrabold tracking-[-0.06em] [font-stretch:75%] select-none">
+          {person.logo}
+          <span className="text-accent">.</span>
+        </p>
       </div>
     </footer>
   )

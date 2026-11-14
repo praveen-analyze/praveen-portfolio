@@ -1,126 +1,126 @@
-import { useRef, useState } from 'react'
-import { ArrowDown, Download, Mail, FileText } from 'lucide-react'
+import { useRef } from 'react'
+import { ArrowDownRight, Download, Mail } from 'lucide-react'
 import { hero, links } from '../data/site'
-import { ButtonLink, IconLink } from './ui/Button'
+import { ButtonLink, SocialLink } from './ui/Button'
 import { GithubIcon, LinkedinIcon } from './ui/Icons'
-import Terminal from './Terminal'
+import HeroVisual from '../three/HeroVisual'
 import { handleAnchorClick } from '../hooks/useSmoothScroll'
 import { gsap, SplitText, useGSAP, MQ } from '../motion/gsap'
 
-export default function Hero() {
+// Presentation only: how the brief's heading breaks into display lines.
+// Words come straight from hero.heading; "Actually" is set in outline.
+const LINE_BREAKS = [2, 1, 2, 1]
+function headingLines(text) {
+  const words = text.split(' ')
+  const lines = []
+  let i = 0
+  for (const n of LINE_BREAKS) {
+    lines.push(words.slice(i, i + n))
+    i += n
+  }
+  if (i < words.length) lines[lines.length - 1].push(...words.slice(i))
+  return lines
+}
+const indent = ['', 'lg:pl-[16%]', 'lg:pl-[6%]', 'lg:pl-[38%]']
+
+export default function Hero({ entered }) {
   const root = useRef(null)
   const h1 = useRef(null)
-  const [typing, setTyping] = useState(false)
+  const lines = headingLines(hero.heading)
 
-  // Page entrance: nav + hero, after fonts have loaded so line splits are correct.
   useGSAP(
     () => {
+      if (!entered) return
+      const q = gsap.utils.selector(root)
       const mm = gsap.matchMedia()
-      mm.add(MQ.motion, () => {
-        let split
-        const q = gsap.utils.selector(root)
-        const navEl = document.querySelector('[data-nav]')
-        gsap.set([q('[data-hero-fade]'), navEl, q('[data-hero-panel]')], { autoAlpha: 0 })
-        gsap.set(h1.current, { autoAlpha: 0 })
 
-        // never leave the hero hidden: proceed after 2.5s even if fonts stall
-        Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]).then(() => {
-          split = SplitText.create(h1.current, { type: 'lines', mask: 'lines', aria: 'auto', autoSplit: true })
-          const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: () => setTyping(true) })
-          tl.set(h1.current, { autoAlpha: 1 })
-            .fromTo(navEl, { autoAlpha: 0, y: -16 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0)
-            .fromTo(q('[data-hero-intro]'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.1)
-            .from(split.lines, { yPercent: 115, duration: 1.25, stagger: 0.1 }, 0.18)
-            .fromTo(q('[data-hero-sub]'), { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.09 }, 0.6)
-            .fromTo(q('[data-hero-panel]'), { autoAlpha: 0, y: 40, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.3 }, 0.45)
-          tl.eventCallback('onUpdate', () => {
-            if (tl.progress() > 0.7) setTyping(true)
-          })
-        })
-        return () => split?.revert()
+      mm.add(MQ.motion, () => {
+        const split = SplitText.create(q('[data-line]'), { type: 'words', mask: 'words', wordsClass: 'w' })
+        const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
+        tl.from(split.words, { yPercent: 110, duration: 1.3, stagger: 0.07 })
+          .from(q('[data-hero-meta]'), { autoAlpha: 0, y: 12, duration: 0.8, stagger: 0.08 }, 0.15)
+          .from(q('[data-hero-sub] > *'), { autoAlpha: 0, y: 24, duration: 1, stagger: 0.08 }, 0.55)
+          .from(q('[data-hero-visual]'), { autoAlpha: 0, scale: 0.94, duration: 1.6 }, 0.2)
+        return () => split.revert()
       })
-      mm.add(MQ.reduced, () => {
-        setTyping(true)
+
+      // Hero → About: the heading scales down and drifts sideways (scrubbed).
+      mm.add(MQ.desktop, () => {
+        gsap.to(h1.current, {
+          xPercent: -8,
+          scale: 0.86,
+          transformOrigin: 'left top',
+          ease: 'none',
+          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+        })
       })
     },
-    { scope: root },
+    { scope: root, dependencies: [entered] },
   )
 
   return (
-    <section
-      id="home"
-      ref={root}
-      aria-labelledby="hero-heading"
-      className="relative flex min-h-[100svh] items-center overflow-clip pt-28 pb-20 lg:pt-32"
-    >
-      {/* Subtle ground: one soft radial wash, no glow edges */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_40rem_at_78%_30%,rgba(183,255,90,0.06),transparent_60%)]" />
+    <section id="home" ref={root} aria-labelledby="hero-heading" className="relative flex min-h-[100svh] flex-col overflow-clip pt-16">
+      <div
+        data-hero-visual
+        aria-hidden
+        className="pointer-events-none absolute top-[20%] right-[-16%] h-[50%] w-[92%] opacity-50 sm:right-[-6%] sm:w-[62%] lg:top-[8%] lg:right-[-2%] lg:h-[84%] lg:w-[58%] lg:opacity-100"
+      >
+        <HeroVisual heroRef={root} />
+      </div>
 
-      <div className="container-page relative grid items-center gap-16 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-7">
-          <p data-hero-intro data-hero-fade className="label mb-7 text-muted">
-            {hero.intro}
+      <div className="page relative flex flex-1 flex-col pt-8 pb-10 lg:pt-10">
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 border-b border-rule pb-4">
+          <p data-hero-meta className="meta text-graphite">{hero.intro}</p>
+          <p data-hero-meta className="meta inline-flex items-center gap-2.5 text-ink">
+            <span className="relative flex size-2">
+              <span className="absolute inset-0 animate-ping rounded-full bg-accent/60" />
+              <span className="relative size-2 rounded-full bg-accent" />
+            </span>
+            {hero.status}
           </p>
-          <h1
-            id="hero-heading"
-            ref={h1}
-            className="max-w-[13ch] text-display leading-[0.96] font-semibold tracking-[-0.035em] text-fg"
-          >
-            {hero.heading}
-          </h1>
-          <p data-hero-sub data-hero-fade className="measure mt-8 text-lead text-muted">
-            {hero.text}
-          </p>
+        </div>
 
-          <div data-hero-sub data-hero-fade className="mt-10 flex flex-wrap items-center gap-3">
-            <ButtonLink href="#projects" onClick={handleAnchorClick}>
+        <h1
+          id="hero-heading"
+          ref={h1}
+          aria-label={hero.heading}
+          className="relative mt-[clamp(2.5rem,8vh,6rem)] text-[length:var(--text-mega)] leading-[0.86] font-extrabold tracking-[-0.055em] [font-stretch:75%]"
+        >
+          {lines.map((words, i) => (
+            <span key={i} data-line aria-hidden className={`block ${indent[i]}`}>
+              {words.map((w, j) => (
+                <span key={j}>
+                  {j > 0 && ' '}
+                  {w === 'Actually' ? <span className="outline-type font-bold text-accent">{w}</span> : w}
+                </span>
+              ))}
+            </span>
+          ))}
+        </h1>
+
+        <div data-hero-sub className="mt-auto grid gap-8 pt-14 lg:grid-cols-12 lg:items-end lg:gap-8">
+          <p className="measure text-lead text-ink lg:col-span-5">{hero.text}</p>
+          <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:col-start-7">
+            <ButtonLink href="#projects" onClick={handleAnchorClick} variant="accent">
               {hero.primaryCta}
-              <ArrowDown size={18} aria-hidden className="transition-transform duration-300 group-hover:translate-y-0.5" />
+              <ArrowDownRight size={18} aria-hidden className="transition-transform duration-500 group-hover:rotate-45" />
             </ButtonLink>
             {links.resume ? (
-              <ButtonLink variant="ghost" href={links.resume} download>
+              <ButtonLink variant="line" href={links.resume} download>
                 {hero.resumeCta}
-                <Download size={18} aria-hidden />
+                <Download size={17} aria-hidden />
               </ButtonLink>
             ) : (
-              <ButtonLink variant="ghost" disabled aria-label={`${hero.resumeCta}: ${hero.resumePendingCta}`}>
-                <FileText size={18} aria-hidden />
+              <ButtonLink disabled aria-label={`${hero.resumeCta}: ${hero.resumePendingCta}`}>
                 {hero.resumePendingCta}
               </ButtonLink>
             )}
           </div>
-
-          <div data-hero-sub data-hero-fade className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-5">
-            <ul className="flex items-center gap-2" aria-label="Social links">
-              <li>
-                <IconLink href={links.github} label="GitHub">
-                  <GithubIcon size={19} />
-                </IconLink>
-              </li>
-              <li>
-                <IconLink href={links.linkedin} label="LinkedIn">
-                  <LinkedinIcon size={19} />
-                </IconLink>
-              </li>
-              <li>
-                <IconLink href={links.email ? `mailto:${links.email}` : null} label="Email">
-                  <Mail size={19} aria-hidden />
-                </IconLink>
-              </li>
-            </ul>
-            <span aria-hidden className="hidden h-8 w-px bg-line sm:block" />
-            <p className="label inline-flex items-center gap-2.5 text-fg">
-              <span className="relative flex size-2.5">
-                <span className="absolute inset-0 animate-ping rounded-full bg-accent/60 motion-reduce:hidden" />
-                <span className="relative size-2.5 rounded-full bg-accent" />
-              </span>
-              {hero.status}
-            </p>
-          </div>
-        </div>
-
-        <div className="lg:col-span-5">
-          <Terminal start={typing} />
+          <ul className="flex flex-wrap gap-x-5 lg:col-span-3 lg:justify-end" aria-label="Social links">
+            <li><SocialLink href={links.github} label="GitHub"><GithubIcon size={15} /></SocialLink></li>
+            <li><SocialLink href={links.linkedin} label="LinkedIn"><LinkedinIcon size={15} /></SocialLink></li>
+            <li><SocialLink href={links.email ? `mailto:${links.email}` : null} label="Email"><Mail size={15} aria-hidden /></SocialLink></li>
+          </ul>
         </div>
       </div>
     </section>

@@ -2,26 +2,45 @@ import { useRef } from 'react'
 import { m } from 'framer-motion'
 import { techGroups, techHeading } from '../data/technologies'
 import { TechIcon } from './ui/Icons'
-import { sectionIntro, gsap, ScrollTrigger, useGSAP, MQ } from '../motion/gsap'
+import SectionHead from './SectionHead'
+import { gsap, ScrollTrigger, useGSAP, MQ } from '../motion/gsap'
+
+const pad = (n) => String(n).padStart(2, '0')
 
 export default function TechStack() {
   const root = useRef(null)
+  const track = useRef(null)
 
   useGSAP(
     () => {
       const q = gsap.utils.selector(root)
-      sectionIntro({ heading: q('h2')[0] })
       const mm = gsap.matchMedia()
-      mm.add(MQ.motion, () => {
-        // Staggered entrance per category.
-        gsap.set(q('[data-tile]'), { autoAlpha: 0, y: 28 })
-        gsap.set(q('[data-group-title]'), { autoAlpha: 0, y: 16 })
-        q('[data-group]').forEach((group) => {
-          ScrollTrigger.batch(group.querySelectorAll('[data-tile], [data-group-title]'), {
-            start: 'top 88%',
+
+      // Desktop: categories travel sideways while the section is pinned.
+      mm.add(MQ.desktop, () => {
+        const distance = () => track.current.scrollWidth - track.current.parentElement.clientWidth
+        gsap.to(track.current, {
+          x: () => -distance(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: q('[data-pin]')[0],
+            start: 'top top',
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+        })
+      })
+
+      // Touch: staggered reveal per category.
+      mm.add(MQ.light, () => {
+        q('[data-group]').forEach((g) => {
+          gsap.set(g.querySelectorAll('[data-item]'), { autoAlpha: 0, y: 16 })
+          ScrollTrigger.batch(g.querySelectorAll('[data-item]'), {
+            start: 'top 92%',
             once: true,
-            onEnter: (els) =>
-              gsap.to(els, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.05, ease: 'expo.out', overwrite: true }),
+            onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, stagger: 0.04, duration: 0.7, overwrite: true }),
           })
         })
       })
@@ -30,50 +49,50 @@ export default function TechStack() {
   )
 
   return (
-    <section id="skills" ref={root} aria-labelledby="skills-heading" className="section-pad bg-ink-2">
-      <div className="container-page">
-        <h2 id="skills-heading" className="text-h2 max-w-[16ch] text-fg">
-          {techHeading}
-        </h2>
+    <section id="skills" ref={root} aria-labelledby="skills-heading" className="bg-paper">
+      <div data-pin className="flex min-h-[100svh] flex-col justify-center overflow-hidden py-[clamp(5rem,9vw,7rem)]">
+        <div className="page">
+          <SectionHead index="04" label="Skills" id="skills-heading">
+            {techHeading}
+          </SectionHead>
+        </div>
 
-        <div className="mt-16 divide-y divide-line border-y border-line lg:mt-24">
-          {techGroups.map((group) => (
-            <div key={group.title} data-group className="grid gap-6 py-10 lg:grid-cols-12 lg:gap-10 lg:py-12">
-              <h3 data-group-title className="text-h3 text-fg lg:col-span-3">
-                {group.title}
-              </h3>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-9 xl:grid-cols-4">
-                {group.items.map((item) => (
-                  <m.li
-                    key={item.name}
-                    data-tile
-                    tabIndex={0}
-                    whileHover="hover"
-                    whileFocus="hover"
-                    initial="rest"
-                    animate="rest"
-                    variants={{ rest: {}, hover: {} }}
-                    className="group relative flex min-h-[6.5rem] flex-col justify-between gap-4 rounded-[var(--radius-card)] border border-line bg-card p-4 transition-colors duration-300 outline-none hover:border-line-strong focus-visible:border-accent sm:p-5"
-                    style={{ '--brand': item.color }}
-                  >
-                    <m.span
-                      variants={{ rest: { y: 0 }, hover: { y: -4 } }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                      className="text-muted transition-colors duration-300 group-hover:text-[var(--brand)] group-focus-visible:text-[var(--brand)]"
+        <div className="mt-12 lg:mt-16 lg:overflow-visible">
+          <div ref={track} className="page flex flex-col gap-10 lg:w-max lg:max-w-none lg:flex-row lg:gap-0 lg:pr-[30vw]">
+            {techGroups.map((g, gi) => (
+              <div key={g.title} data-group className={`border-t border-ink pt-5 ${g.items.length > 4 ? "lg:w-[min(46rem,52vw)]" : "lg:w-[min(26rem,30vw)]"} lg:shrink-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pr-10 lg:pl-8`}>
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="text-[clamp(1.75rem,2.6vw,2.75rem)] font-extrabold tracking-[-0.04em] [font-stretch:80%]">{g.title}</h3>
+                  <span aria-hidden className="meta tabular text-accent">{pad(gi + 1)}</span>
+                </div>
+                <ul className={`mt-6 grid grid-cols-1 gap-x-8 sm:grid-cols-2 ${g.items.length > 4 ? "lg:grid-cols-2" : "lg:grid-cols-1"}`}>
+                  {g.items.map((item) => (
+                    <m.li
+                      key={item.name}
+                      data-item
+                      whileHover="hover"
+                      initial="rest"
+                      animate="rest"
+                      className="group flex items-center gap-4 border-b border-rule py-3"
+                      style={{ '--brand': item.color }}
                     >
-                      <TechIcon item={item} size={26} />
-                    </m.span>
-                    <span>
-                      <span className="block text-[0.9688rem] leading-snug font-medium text-fg">{item.name}</span>
-                      <span className="mt-1 block min-h-[2.25rem] text-[0.8125rem] leading-snug text-muted transition-opacity duration-300 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100">
-                        {item.desc}
+                      <m.span
+                        variants={{ rest: { rotate: 0, y: 0, scale: 1 }, hover: { rotate: -10, y: -2, scale: 1.12 } }}
+                        transition={{ type: 'spring', stiffness: 380, damping: 16 }}
+                        className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-rule bg-paper-2 text-ink"
+                      >
+                        <TechIcon item={item} size={20} />
+                      </m.span>
+                      <span className="min-w-0">
+                        <span className="block font-medium leading-tight">{item.name}</span>
+                        <span className="block text-[0.8125rem] leading-snug text-graphite">{item.desc}</span>
                       </span>
-                    </span>
-                  </m.li>
-                ))}
-              </ul>
-            </div>
-          ))}
+                    </m.li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
