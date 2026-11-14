@@ -50,3 +50,8 @@ An actively employed web developer (not a fresher) who does both professional Wo
 ## Accessibility & Inclusion
 
 WCAG AA contrast, keyboard navigation, visible focus, 44px targets, reduced-motion support.
+
+## Redesign v4 constraint (2026-11-14)
+
+- v2 "Proof Sheet" was still judged generic and text-heavy (headings + paragraphs + bullet lists + equal cards).
+- Rule: in any viewport at least ~60% of the area is visual (screenshots in device mockups, 3D, icons, diagrams, type used as graphics). Body text shows at most one short line by default; the rest stays in the DOM and readable by assistive tech, revealed by hover, click, expanders or scroll steps.
