@@ -26,7 +26,7 @@
   unicode-range: U+0000-00FF, U+2000-206F, U+2190-2193;
 }
 
-/* ───────────── Tokens: Proof Sheet, charcoal + burnt orange ───────────── */
+/* ───────────── Tokens: Proof Sheet, charcoal + purple ───────────── */
 @theme {
   --color-paper: #f1efe9;
   --color-paper-2: #e6e2d9;
@@ -34,8 +34,8 @@
   --color-ink-2: #1f2228;
   --color-graphite: #5c5a55;      /* secondary text on paper: 6.1:1 */
   --color-ash: #a8a49b;           /* secondary text on ink: 7.6:1 */
-  --color-accent: #c2410c;        /* burnt orange, the only accent (5.3:1 with paper text) */
-  --color-accent-soft: #ffd9c7;   /* secondary text on accent / ink */
+  --color-accent: #6d28d9;        /* purple, the only accent (7.1:1 with paper text) */
+  --color-accent-soft: #e4d7ff;   /* secondary text on accent / ink */
   --color-rule: rgb(22 24 29 / 0.14);
   --color-rule-strong: rgb(22 24 29 / 0.38);
   --color-rule-inv: rgb(241 239 233 / 0.16);

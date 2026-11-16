@@ -16,7 +16,7 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/praveen32', // supplied by Praveen 2026-11-16
   email: 'epraveen952@gmail.com', // supplied by Praveen 2026-11-16
   phone: null, // TODO: optional phone number (not shown until provided)
-  resume: null, // TODO: add resume PDF to /public (e.g. '/Praveen-Kumar-E-Resume.pdf') and set the path here
+  resume: '/Praveen-Kumar-E-Resume.pdf', // supplied by Praveen 2026-11-16
 }
 
 // TODO: set the production URL once deployed (used for canonical, OG and JSON-LD in index.html)

@@ -79,6 +79,36 @@ export function BrowserFrame({ image, url, className = '', tone = 'paper', eager
   )
 }
 
+/** Laptop mockup: screen in a dark bezel (camera dot) on a keyboard base; tall screenshot scrolls on hover. */
+export function LaptopFrame({ image, className = '', eager = false }) {
+  const { frame, shot, box, handlers } = useDevice()
+  return (
+    <div ref={frame} {...handlers} data-cursor="view" className={`${tiltStyle} ${className}`}>
+      <div className="mx-[6%] rounded-t-[14px] bg-ink p-[1.6%] pb-[2.2%] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] ring-1 ring-white/10">
+        <div className="mb-[1%] flex justify-center" aria-hidden>
+          <span className="size-1.5 rounded-full bg-white/25" />
+        </div>
+        <div ref={box} className="relative aspect-[16/10] overflow-hidden rounded-[3px] bg-white">
+          <img
+            ref={shot}
+            src={image.src}
+            width={image.width}
+            height={image.height}
+            alt={image.alt}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            className="absolute inset-x-0 top-0 block w-full will-change-transform"
+          />
+        </div>
+      </div>
+      {/* keyboard deck */}
+      <div aria-hidden className="relative h-[clamp(0.6rem,1.4vw,1rem)] rounded-b-[18px] bg-gradient-to-b from-[#d9d6cf] to-[#a9a59c] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)]">
+        <span className="absolute top-0 left-1/2 h-[40%] w-[16%] -translate-x-1/2 rounded-b-[8px] bg-[#8f8b83]" />
+      </div>
+    </div>
+  )
+}
+
 /** Phone mockup with a tall real screenshot that scrolls on hover. */
 export function PhoneFrame({ image, className = '' }) {
   const { frame, shot, box, handlers } = useDevice()

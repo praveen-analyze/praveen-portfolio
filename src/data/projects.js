@@ -8,8 +8,6 @@ import marinasDesktop from '../assets/projects/marinas-desktop.webp'
 import marinasMobile from '../assets/projects/marinas-mobile.webp'
 import zgDesktop from '../assets/projects/zerogravity-desktop.webp'
 import zgMobile from '../assets/projects/zerogravity-mobile.webp'
-import portfolioDesktop from '../assets/projects/portfolio-desktop.webp'
-import portfolioMobile from '../assets/projects/portfolio-mobile.webp'
 
 export const projectsHeading = "Some Things I've Built."
 
@@ -149,17 +147,5 @@ export const projects = [
     liveLabel: 'Visit Website',
     image: shot(zgDesktop, zgMobile, 'Screenshot of the Zero Gravity Photography website home page showing a wedding photo beside the heading Wedding Photography That Tells Your Love Story'),
   },
-  {
-    id: 'portfolio',
-    group: 'personal',
-    name: 'Personal Developer Portfolio',
-    category: 'Frontend Development.',
-    description:
-      'A personal portfolio website showcasing frontend development, modern layouts, animations, and responsive design.',
-    stack: ['React.js', 'JavaScript', 'Tailwind CSS', 'GSAP', 'Framer Motion'],
-    // TODO: https://github.com/praveen-analyze/portfolio returned 404 on 2026-11-14. Add the correct repo URL.
-    github: null,
-    live: 'https://myportfolio-aj7g.vercel.app/', // verified 200
-    image: shot(portfolioDesktop, portfolioMobile, 'Screenshot of the earlier personal portfolio website home page'),
-  },
+  // Personal Developer Portfolio removed at Praveen's request (2026-11-16).
 ]

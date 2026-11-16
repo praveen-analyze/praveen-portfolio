@@ -4,7 +4,7 @@ import { projects, projectsHeading } from '../data/projects'
 import { screens } from '../data/screens'
 import { GithubIcon } from './ui/Icons'
 import { ButtonLink } from './ui/Button'
-import { BrowserFrame, PhoneFrame } from './ui/Devices'
+import { LaptopFrame, PhoneFrame } from './ui/Devices'
 import StackLogos from './ui/StackLogos'
 import Expander from './ui/Expander'
 import SectionHead from './SectionHead'
@@ -13,8 +13,6 @@ import { gsap, useGSAP, MQ, rise } from '../motion/gsap'
 
 const fullstack = projects.filter((p) => p.group === 'fullstack')
 const professional = projects.filter((p) => p.group === 'professional')
-const personal = projects.filter((p) => p.group === 'personal')
-const host = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '')
 
 /** The project's real tall screenshots, with the project's own alt text. */
 const shotsFor = (p) => {
@@ -105,19 +103,22 @@ function Copy({ p, n, giant = 'text-[clamp(2.75rem,5.6vw,6rem)]' }) {
 /* ── Visual compositions: each project gets its own arrangement ── */
 function VisualPPRS({ p }) {
   const s = shotsFor(p)
+  const home = { ...screens.pprs.home, alt: 'Screenshot of the Municipal Board problem reporting system home page with Report a problem and Track complaint actions' }
   return (
-    <div className="relative pr-[12%] pb-[10%]">
-      <BrowserFrame image={s.desktop} url={host(p.live)} />
-      <PhoneFrame image={s.mobile} className="absolute right-0 bottom-0 w-[26%] min-w-[7rem]" />
+    <div className="relative pr-[16%] pb-[6%]">
+      {/* home page on the main laptop, the Report wizard on a second laptop behind, Track page on the phone */}
+      <LaptopFrame image={s.desktop} className="absolute top-0 right-[6%] w-[52%] opacity-95 [--ry:-10deg]" />
+      <LaptopFrame image={home} className="relative mt-[14%] w-[84%]" />
+      <PhoneFrame image={s.mobile} className="absolute right-0 bottom-0 w-[22%] min-w-[6.5rem]" />
     </div>
   )
 }
 function VisualPizza({ p }) {
   const s = shotsFor(p)
   return (
-    <div className="relative pt-[6%] pl-[30%]">
-      <BrowserFrame image={s.desktop} url={host(p.live)} className="[--ry:-8deg]" />
-      <PhoneFrame image={s.mobile} className="absolute top-0 left-[4%] w-[32%] min-w-[8rem]" />
+    <div className="relative pt-[6%] pl-[26%]">
+      <LaptopFrame image={s.desktop} className="[--ry:-8deg]" />
+      <PhoneFrame image={s.mobile} className="absolute top-0 left-[2%] w-[30%] min-w-[8rem]" />
     </div>
   )
 }
@@ -128,30 +129,21 @@ function VisualMarinas({ p }) {
   const s = shotsFor(p)
   return (
     <div className="relative">
-      <BrowserFrame image={s.desktop} url={host(p.live)} className="[--rx:4deg] [--ry:10deg]" />
-      <PhoneFrame image={s.mobile} className="absolute -bottom-8 -left-2 w-[20%] min-w-[6.5rem] sm:-left-8" />
+      <LaptopFrame image={s.desktop} className="[--rx:4deg] [--ry:10deg]" />
+      <PhoneFrame image={s.mobile} className="absolute -bottom-6 left-0 w-[20%] min-w-[6.5rem]" />
     </div>
   )
 }
 function VisualZG({ p }) {
   const s = shotsFor(p)
   return (
-    <div className="relative grid grid-cols-[1fr_2.4fr] items-end gap-4">
+    <div className="relative grid grid-cols-[1fr_2.6fr] items-end gap-4">
       <PhoneFrame image={s.mobile} className="[--ry:12deg]" />
-      <BrowserFrame image={s.desktop} url={host(p.live)} className="[--ry:-10deg]" />
+      <LaptopFrame image={s.desktop} className="[--ry:-10deg]" />
     </div>
   )
 }
-function VisualPortfolio({ p }) {
-  const s = shotsFor(p)
-  return (
-    <div className="relative pb-[8%] pl-[8%]">
-      <BrowserFrame image={s.desktop} url={host(p.live)} />
-      <PhoneFrame image={s.mobile} className="absolute bottom-0 left-0 w-[20%] min-w-[6.5rem]" />
-    </div>
-  )
-}
-const visuals = { pprs: VisualPPRS, pizza: VisualPizza, watertank: VisualWater, marinas: VisualMarinas, zerogravity: VisualZG, portfolio: VisualPortfolio }
+const visuals = { pprs: VisualPPRS, pizza: VisualPizza, watertank: VisualWater, marinas: VisualMarinas, zerogravity: VisualZG }
 
 /* Full-stack panels: the visual dominates (≈ 8 of 12 columns), copy alternates sides. */
 function Panel({ p, i }) {
@@ -261,16 +253,6 @@ export default function Projects() {
         <div className="mt-12 flex flex-col gap-28 lg:mt-16 lg:gap-44">
           {professional.map((p, i) => (
             <Row key={p.id} p={p} flip={i % 2 === 1} n={fullstack.length + i + 1} />
-          ))}
-        </div>
-
-        <h3 className="meta mt-28 flex items-center gap-4 text-ash lg:mt-44">
-          Personal project
-          <span aria-hidden className="h-px flex-1 bg-rule-inv" />
-        </h3>
-        <div className="mt-12 lg:mt-16">
-          {personal.map((p) => (
-            <Row key={p.id} p={p} flip={false} n={projects.length} />
           ))}
         </div>
       </div>

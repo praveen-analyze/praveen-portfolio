@@ -7,6 +7,7 @@ import sharp from 'sharp'
 const BASE = 'https://municipal-board-system-zta4.onrender.com'
 const OUT = 'src/assets/projects'
 const shots = [
+  { path: '/', file: 'pprs-home-desktop', vw: 1440, vh: 900, scale: 1, outW: 1280, tall: { file: 'pprs-home-desktop-tall', outW: 1200, maxH: 3600 } },
   { path: '/report', file: 'pprs-desktop', vw: 1440, vh: 900, scale: 1, outW: 1280, tall: { file: 'pprs-desktop-tall', outW: 1200, maxH: 3600 } },
   { path: '/track', file: 'pprs-mobile', vw: 390, vh: 844, scale: 2, outW: 390, mobile: true, tall: { file: 'pprs-mobile-tall', outW: 520, maxH: 3200 } },
 ]

@@ -78,7 +78,7 @@ export default function TechStack() {
                 onPointerLeave={untilt}
                 aria-label={`${t.name}: ${t.desc} (${t.group})`}
                 className={`group relative aspect-square rounded-[var(--radius-sm)] bg-paper outline-none transition-[opacity,filter] duration-500 [perspective:600px] focus-visible:ring-2 focus-visible:ring-accent ${dim ? 'opacity-20 grayscale' : ''}`}
-                style={{ '--brand': t.color === '#F5F5F5' ? '#111111' : t.color === '#B7FF5A' ? '#C2410C' : t.color }}
+                style={{ '--brand': t.color === '#F5F5F5' ? '#111111' : t.color === '#B7FF5A' ? '#6D28D9' : t.color }}
               >
                 <div className="flex h-full w-full flex-col items-center justify-center gap-2 transition-transform duration-300 ease-out [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))]">
                   <span className="text-[var(--brand)] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-2 group-hover:scale-110">

@@ -5,16 +5,16 @@ Everything below is a placeholder. The site already handles each one gracefully 
 | # | What | Where to set it | Current behaviour |
 |---|------|-----------------|-------------------|
 | 3 | Phone number (optional) | `src/data/site.js` → `links.phone` | Not shown anywhere |
-| 4 | Resume PDF | Put the file in `public/` and set `links.resume` (e.g. `'/Praveen-Kumar-E-Resume.pdf'`) | Hero shows a disabled "Resume coming soon" button |
 | 5 | Contact form service | `.env` → `VITE_FORM_ENDPOINT` (+ `VITE_FORM_ACCESS_KEY` for Web3Forms). Set the same vars in Vercel | Form validates, then says "This form isn't connected yet" and does not send |
 | 6 | Water Tank Cleaning repo URL | `src/data/projects.js` → `watertank.github` | No repo matching this project exists on github.com/praveen-analyze (checked 2026-11-14). Shows "Repository link coming soon" |
 | 7 | Water Tank live URL (if deployed) | `src/data/projects.js` → `watertank.live` | No live button; card shows a labelled CSS "Interface preview" |
-| 8 | Personal Portfolio repo URL | `src/data/projects.js` → `portfolio.github` | `github.com/praveen-analyze/portfolio` returned **404**, so the GitHub button is hidden. (A repo named `myportfolio` exists but its homepage is a different Vercel URL, so I didn't assume it.) |
 | 9 | Production domain | `index.html`: replace every `https://YOUR-DOMAIN.example` (canonical, og:url, og:image, twitter:image, JSON-LD url). Also `siteUrl` in `src/data/site.js` | Placeholder domain; social previews won't resolve until replaced |
 
 ## Done
 
 - Contact email (epraveen952@gmail.com) and LinkedIn (linkedin.com/in/praveen32) added 2026-11-16, including JSON-LD sameAs.
+- Resume PDF added as public/Praveen-Kumar-E-Resume.pdf (Download Resume button enabled), 2026-11-16.
+- Personal Developer Portfolio project removed at Praveen's request, 2026-11-16.
 
 ## Please confirm
 
