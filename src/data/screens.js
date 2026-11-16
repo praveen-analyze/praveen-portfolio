@@ -15,8 +15,10 @@ const d = (src, height) => ({ src, width: 1200, height })
 const m = (src, height = 4267) => ({ src, width: 520, height })
 
 export const screens = {
-  // PPRS: Home page (laptop) + Report page (browser) + Track page (phone), captured by scripts/capture-pprs-pages.mjs
-  pprs: { desktop: d(pprsD, 750), mobile: m(pprsM, 1125), home: d(pprsHomeD, 1945) },
+  // PPRS: Home page (laptop) + Report page + Track page (phone). New "street signage" UI captured
+  // 2026-11-16 from a local build of github.com/praveen-analyze/pprs (latest commit, not yet on Render).
+  // Re-run: PPRS_URL=<url> node scripts/capture-pprs-pages.mjs
+  pprs: { desktop: d(pprsD, 750), mobile: m(pprsM, 1125), home: d(pprsHomeD, 3000) },
   pizza: { desktop: d(pizzaD, 3000), mobile: m(pizzaM) },
   marinas: { desktop: d(marinasD, 3000), mobile: m(marinasM) },
   zerogravity: { desktop: d(zgD, 3000), mobile: m(zgM) },

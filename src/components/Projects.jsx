@@ -137,9 +137,10 @@ function VisualMarinas({ p }) {
 function VisualZG({ p }) {
   const s = shotsFor(p)
   return (
-    <div className="relative grid grid-cols-[1fr_2.6fr] items-end gap-4">
-      <PhoneFrame image={s.mobile} className="[--ry:12deg]" />
-      <LaptopFrame image={s.desktop} className="[--ry:-10deg]" />
+    // Copy sits on the left on desktop, so the phone overlaps the laptop's RIGHT edge (never under the copy).
+    <div className="relative pr-[14%] pb-[6%]">
+      <LaptopFrame image={s.desktop} className="[--ry:-8deg]" />
+      <PhoneFrame image={s.mobile} className="absolute right-0 bottom-0 w-[22%] min-w-[6.5rem] [--ry:-6deg]" />
     </div>
   )
 }
@@ -170,7 +171,7 @@ function Row({ p, n, flip }) {
     // Media and copy share grid row 1 on desktop, so the copy overlaps the media's edge
     // while staying inside the 12 columns (no negative margins pushing it off-screen).
     <article data-row aria-labelledby={`project-${p.id}`} className="relative grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-x-6 lg:gap-y-0">
-      <div data-media className={`lg:row-start-1 ${flip ? 'lg:col-[5/span_8]' : 'lg:col-[1/span_8]'}`}>
+      <div data-media className={`lg:row-start-1 ${flip ? 'lg:col-[6/span_7]' : 'lg:col-[1/span_8]'}`}>
         <Visual p={p} />
       </div>
       <div className={`relative z-10 lg:row-start-1 ${flip ? 'lg:col-[1/span_5]' : 'lg:col-[8/span_5]'}`}>

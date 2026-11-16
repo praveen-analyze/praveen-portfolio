@@ -4,7 +4,7 @@
 import { chromium } from 'playwright'
 import sharp from 'sharp'
 
-const BASE = 'https://municipal-board-system-zta4.onrender.com'
+const BASE = process.env.PPRS_URL || 'https://municipal-board-system-zta4.onrender.com'
 const OUT = 'src/assets/projects'
 const shots = [
   { path: '/', file: 'pprs-home-desktop', vw: 1440, vh: 900, scale: 1, outW: 1280, tall: { file: 'pprs-home-desktop-tall', outW: 1200, maxH: 3600 } },
