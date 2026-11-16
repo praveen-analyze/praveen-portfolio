@@ -1,5 +1,7 @@
 import { useRef } from 'react'
 import { matches, MQ } from '../../motion/gsap'
+import laptopFrame from '../../assets/devices-laptop.webp'
+import phoneFrame from '../../assets/devices-phone.webp'
 
 /**
  * Shared behaviour for device mockups:
@@ -79,16 +81,21 @@ export function BrowserFrame({ image, url, className = '', tone = 'paper', eager
   )
 }
 
-/** Laptop mockup: screen in a dark bezel (camera dot) on a keyboard base; tall screenshot scrolls on hover. */
-export function LaptopFrame({ image, className = '', eager = false }) {
+/**
+ * Photoreal device frames: generated with Higgsfield (gpt_image_2_6) as straight-on renders with a
+ * chroma-green screen, cut out by scripts/out/frames.mjs. The REAL screenshot sits underneath in the
+ * measured screen rectangle, so screen content is never generated.
+ */
+function RealFrame({ frameSrc, ratio, screen, image, eager, className, round = '' }) {
   const { frame, shot, box, handlers } = useDevice()
   return (
     <div ref={frame} {...handlers} data-cursor="view" className={`${tiltStyle} ${className}`}>
-      <div className="mx-[6%] rounded-t-[14px] bg-ink p-[1.6%] pb-[2.2%] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] ring-1 ring-white/10">
-        <div className="mb-[1%] flex justify-center" aria-hidden>
-          <span className="size-1.5 rounded-full bg-white/25" />
-        </div>
-        <div ref={box} className="relative aspect-[16/10] overflow-hidden rounded-[3px] bg-white">
+      <div className="relative [filter:drop-shadow(0_30px_40px_rgba(0,0,0,0.28))]" style={{ aspectRatio: ratio }}>
+        <div
+          ref={box}
+          className={`absolute overflow-hidden bg-white ${round}`}
+          style={{ left: `${screen.left - 0.3}%`, top: `${screen.top - 0.3}%`, width: `${screen.width + 0.6}%`, height: `${screen.height + 0.6}%` }}
+        >
           <img
             ref={shot}
             src={image.src}
@@ -100,35 +107,18 @@ export function LaptopFrame({ image, className = '', eager = false }) {
             className="absolute inset-x-0 top-0 block w-full will-change-transform"
           />
         </div>
-      </div>
-      {/* keyboard deck */}
-      <div aria-hidden className="relative h-[clamp(0.6rem,1.4vw,1rem)] rounded-b-[18px] bg-gradient-to-b from-[#d9d6cf] to-[#a9a59c] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)]">
-        <span className="absolute top-0 left-1/2 h-[40%] w-[16%] -translate-x-1/2 rounded-b-[8px] bg-[#8f8b83]" />
+        <img src={frameSrc} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full select-none" draggable={false} />
       </div>
     </div>
   )
 }
 
-/** Phone mockup with a tall real screenshot that scrolls on hover. */
+/** Laptop mockup (photoreal frame); tall screenshot scrolls on hover. */
+export function LaptopFrame({ image, className = '', eager = false }) {
+  return <RealFrame frameSrc={laptopFrame} ratio="1107 / 706" screen={{ left: 9.124, top: 4.108, width: 81.481, height: 77.195 }} image={image} eager={eager} className={className} />
+}
+
+/** Phone mockup (photoreal frame); tall screenshot scrolls on hover. */
 export function PhoneFrame({ image, className = '' }) {
-  const { frame, shot, box, handlers } = useDevice()
-  return (
-    <div ref={frame} {...handlers} data-cursor="view" className={`${tiltStyle} ${className}`}>
-      <div className="rounded-[2.2rem] bg-ink p-[0.55rem] shadow-[0_40px_70px_-25px_rgba(0,0,0,0.6)] ring-1 ring-white/10">
-        <div ref={box} className="relative aspect-[9/19.5] overflow-hidden rounded-[1.7rem] bg-white">
-          <img
-            ref={shot}
-            src={image.src}
-            width={image.width}
-            height={image.height}
-            alt={image.alt}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-x-0 top-0 block w-full will-change-transform"
-          />
-          <span aria-hidden className="absolute top-2 left-1/2 h-[1.1rem] w-[32%] -translate-x-1/2 rounded-full bg-ink" />
-        </div>
-      </div>
-    </div>
-  )
+  return <RealFrame frameSrc={phoneFrame} ratio="569 / 1188" screen={{ left: 4.042, top: 1.684, width: 92.091, height: 94.865 }} image={image} className={className} round="rounded-[11%/5.3%]" />
 }

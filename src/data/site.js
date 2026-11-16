@@ -15,7 +15,8 @@ export const links = {
   github: 'https://github.com/praveen-analyze', // verified 2026-11-14
   linkedin: 'https://www.linkedin.com/in/praveen32', // supplied by Praveen 2026-11-16
   email: 'epraveen952@gmail.com', // supplied by Praveen 2026-11-16
-  phone: null, // TODO: optional phone number (not shown until provided)
+  phone: null, // not displayed on the site
+  whatsapp: '918825840357', // contact form submissions open WhatsApp to this number (supplied by Praveen 2026-11-16)
   resume: '/Praveen-Kumar-E-Resume.pdf', // supplied by Praveen 2026-11-16
 }
 

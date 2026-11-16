@@ -98,7 +98,7 @@ export default function Contact() {
     const next = { ...values, [e.target.name]: e.target.value }
     setValues(next)
     if (touched[e.target.name]) setErrors(validate(next))
-    if (status === 'error' || status === 'unconfigured') setStatus('idle')
+    if (status === 'error' || status === 'unconfigured' || status === 'whatsapp') setStatus('idle')
   }
   const onBlur = (e) => {
     setTouched((t) => ({ ...t, [e.target.name]: true }))
@@ -111,6 +111,13 @@ export default function Contact() {
     setTouched({ name: true, email: true, subject: true, message: true })
     if (Object.keys(errs).length) {
       formRef.current?.querySelector(`[name="${Object.keys(errs)[0]}"]`)?.focus()
+      return
+    }
+    if (!ENDPOINT && links.whatsapp) {
+      // No backend: hand the message to WhatsApp, pre-filled, addressed to Praveen's number.
+      const text = `Hi Praveen, I'm ${values.name} (${values.email}).\n\nSubject: ${values.subject}\n\n${values.message}`
+      window.open(`https://wa.me/${links.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
+      setStatus('whatsapp')
       return
     }
     if (!ENDPOINT) return setStatus('unconfigured')
@@ -235,6 +242,21 @@ export default function Contact() {
                   <m.div key="ok" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={statusBox}>
                     <Check size={20} aria-hidden className="mt-0.5 shrink-0 text-accent" />
                     <p>Thanks! Your message was sent. I'll get back to you soon.</p>
+                  </m.div>
+                )}
+                {status === 'whatsapp' && (
+                  <m.div key="wa" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={statusBox}>
+                    <Check size={20} aria-hidden className="mt-0.5 shrink-0 text-accent" />
+                    <p>
+                      WhatsApp opened with your message filled in. Tap send there to deliver it. Didn't open?{' '}
+                      <a href={`https://wa.me/${links.whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-accent underline">Open WhatsApp</a>
+                      {mailto ? (
+                        <>
+                          {' '}or <a href={mailto} className="text-accent underline">send it by email</a>
+                        </>
+                      ) : null}
+                      .
+                    </p>
                   </m.div>
                 )}
                 {status === 'error' && (
