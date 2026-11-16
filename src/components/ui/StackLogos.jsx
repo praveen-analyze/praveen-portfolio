@@ -14,7 +14,7 @@ const alias = {
 }
 const extra = {
   Vite: { icon: siVite, color: '#9135FF' },
-  'UI/UX': { Glyph: PenTool, color: '#2B2BFF' },
+  'UI/UX': { Glyph: PenTool, color: '#C2410C' },
 }
 const findTech = (name) => all[alias[name] ?? name] ?? extra[name] ?? null
 

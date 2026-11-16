@@ -8,7 +8,7 @@ import { handleAnchorClick } from '../hooks/useSmoothScroll'
 import { gsap, SplitText, useGSAP, MQ } from '../motion/gsap'
 
 // Presentation only: how the brief's heading breaks into display lines.
-// Words come straight from hero.heading; "Actually" is set in outline.
+// Words come straight from hero.heading; "Actually" is set in the accent colour.
 const LINE_BREAKS = [2, 1, 2, 1]
 function headingLines(text) {
   const words = text.split(' ')
@@ -21,7 +21,7 @@ function headingLines(text) {
   if (i < words.length) lines[lines.length - 1].push(...words.slice(i))
   return lines
 }
-const indent = ['', 'lg:pl-[16%]', 'lg:pl-[6%]', 'lg:pl-[38%]']
+const indent = ['', '', '', '']
 
 export default function Hero({ entered }) {
   const root = useRef(null)
@@ -85,7 +85,7 @@ export default function Hero({ entered }) {
           id="hero-heading"
           ref={h1}
           aria-label={hero.heading}
-          className="relative z-10 mt-[clamp(1.5rem,4vh,3.5rem)] text-[length:var(--text-mega)] leading-[0.84] font-extrabold tracking-[-0.055em] [font-stretch:75%]"
+          className="relative z-10 mt-[clamp(1.5rem,4vh,3.5rem)] text-[clamp(2.75rem,6.6vw,7.5rem)] leading-[0.98] lg:max-w-[58%] font-extrabold tracking-[-0.055em] [font-stretch:75%]"
         >
           {/* Lines are inline + <br> below lg so the heading paints as ONE text block (the mobile LCP
               element, available at first render); on desktop each line is a block with its own indent. */}
@@ -95,7 +95,7 @@ export default function Hero({ entered }) {
                 {words.map((w, j) => (
                   <span key={j}>
                     {j > 0 && ' '}
-                    {w === 'Actually' ? <span className="outline-type font-bold text-accent">{w}</span> : w}
+                    {w === 'Actually' ? <span className="text-accent">{w}</span> : w}
                   </span>
                 ))}
               </span>

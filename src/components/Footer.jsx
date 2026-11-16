@@ -35,7 +35,7 @@ export default function Footer() {
             </Magnetic>
           </div>
         </div>
-        <p aria-hidden className="mt-6 font-display text-[23.5vw] leading-[0.78] font-extrabold tracking-[-0.06em] [font-stretch:75%] select-none">
+        <p aria-hidden className="mt-6 font-display text-[16.5vw] leading-[0.78] font-extrabold tracking-[-0.06em] [font-stretch:75%] select-none">
           {person.logo}
           <span className="text-accent">.</span>
         </p>

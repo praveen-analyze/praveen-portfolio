@@ -2,12 +2,11 @@
 
 /* ───────────── Fonts: self-hosted, Latin subset only, swap ───────────── */
 @font-face {
-  font-family: 'Bricolage';
+  font-family: 'Manrope';
   font-style: normal;
   font-display: swap;
   font-weight: 200 800;
-  font-stretch: 75% 100%;
-  src: url('../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2') format('woff2-variations');
+  src: url('../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212;
 }
 @font-face {
@@ -27,21 +26,21 @@
   unicode-range: U+0000-00FF, U+2000-206F, U+2190-2193;
 }
 
-/* ───────────── Tokens: "Proof Sheet" ───────────── */
+/* ───────────── Tokens: Proof Sheet, charcoal + burnt orange ───────────── */
 @theme {
   --color-paper: #f1efe9;
   --color-paper-2: #e6e2d9;
-  --color-ink: #111111;
-  --color-ink-2: #1c1c1b;
+  --color-ink: #16181d;
+  --color-ink-2: #1f2228;
   --color-graphite: #5c5a55;      /* secondary text on paper: 6.1:1 */
   --color-ash: #a8a49b;           /* secondary text on ink: 7.6:1 */
-  --color-accent: #2b2bff;        /* the only accent */
-  --color-accent-soft: #c9c9ff;   /* secondary text on accent */
-  --color-rule: rgb(17 17 17 / 0.16);
-  --color-rule-strong: rgb(17 17 17 / 0.4);
+  --color-accent: #c2410c;        /* burnt orange, the only accent (5.3:1 with paper text) */
+  --color-accent-soft: #ffd9c7;   /* secondary text on accent / ink */
+  --color-rule: rgb(22 24 29 / 0.14);
+  --color-rule-strong: rgb(22 24 29 / 0.38);
   --color-rule-inv: rgb(241 239 233 / 0.16);
 
-  --font-display: 'Bricolage', 'Arial Narrow', ui-sans-serif, sans-serif;
+  --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'Cascadia Code', Menlo, monospace;
 
@@ -78,10 +77,16 @@
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     font-weight: 700;
-    font-stretch: 82%;
-    letter-spacing: -0.035em;
-    line-height: 0.92;
+    letter-spacing: -0.03em;
+    line-height: 1;
     text-wrap: balance;
+  }
+  /* Professional type: Manrope has no width axis and reads best with moderate tracking,
+     so neutralise the condensed widths / extreme tracking used by older utility classes. */
+  h1, h2, h3, h4, .font-display {
+    font-stretch: normal !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1.04 !important;
   }
   p { text-wrap: pretty; }
   ::selection { background: var(--color-accent); color: var(--color-paper); }
@@ -112,7 +117,7 @@ html.lenis, html.lenis body { height: auto; }
 .menu-in { animation: menu-in 0.6s cubic-bezier(0.87, 0, 0.13, 1); }
 
 /* SplitText masks: room for descenders (y, g, p) */
-.w-mask, .l-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; padding-inline: 0.04em; margin-inline: -0.04em; }
+.w-mask, .l-mask { padding-bottom: 0.24em; margin-bottom: -0.24em; padding-inline: 0.04em; margin-inline: -0.04em; }
 
 @utility tabular { font-variant-numeric: tabular-nums; }
 @utility measure { max-width: 62ch; }

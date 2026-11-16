@@ -20,7 +20,7 @@ const expected = [
   site.contact.heading, site.contact.text, site.footer.credit, site.footer.backToTop,
   ...site.nav.map((n) => n.label), site.navCta,
 ].filter(Boolean)
-const expectedLinks = [site.links.github, ...projects.flatMap((p) => [p.github, p.live])].filter(Boolean)
+const expectedLinks = [site.links.github, site.links.linkedin, ...projects.flatMap((p) => [p.github, p.live])].filter(Boolean)
 
 const b = await chromium.launch({ channel: 'msedge' })
 for (const [label, opts, url] of [

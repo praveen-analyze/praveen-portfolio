@@ -7,7 +7,7 @@ const preloadFonts = () => ({
   name: 'preload-fonts',
   transformIndexHtml(html, ctx) {
     if (!ctx.bundle) return html
-    const files = Object.keys(ctx.bundle).filter((f) => /(bricolage-grotesque-latin-standard|geist-latin-wght)-normal.*\.woff2$/.test(f))
+    const files = Object.keys(ctx.bundle).filter((f) => /(manrope-latin-wght|geist-latin-wght)-normal.*\.woff2$/.test(f))
     // Mobile hero fan (real phone screenshots) is the mobile LCP element: fetch it alongside the JS.
     const fan = Object.keys(ctx.bundle).filter((f) => /(pprs|pizza|zerogravity)-mobile-[\w-]+\.webp$/.test(f) && !f.includes('tall'))
     const tags = [

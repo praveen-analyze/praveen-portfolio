@@ -13,8 +13,8 @@ export const person = {
 
 export const links = {
   github: 'https://github.com/praveen-analyze', // verified 2026-11-14
-  linkedin: null, // TODO: add LinkedIn profile URL
-  email: null, // TODO: add contact email address (used for mailto links)
+  linkedin: 'https://www.linkedin.com/in/praveen32', // supplied by Praveen 2026-11-16
+  email: 'epraveen952@gmail.com', // supplied by Praveen 2026-11-16
   phone: null, // TODO: optional phone number (not shown until provided)
   resume: null, // TODO: add resume PDF to /public (e.g. '/Praveen-Kumar-E-Resume.pdf') and set the path here
 }
