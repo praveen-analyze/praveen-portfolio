@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { matches, MQ, ScrollTrigger } from '../motion/gsap'
 import { projects } from '../data/projects'
-import { screens } from '../data/screens'
+
 import heroLaptop from '../assets/hero-laptop.webp'
+import pprsHero from '../assets/projects/pprs-home-hero.webp'
 
 /**
  * Static fallback (phones / tablets): a CSS 3D fan of three REAL phone screenshots.
@@ -18,7 +19,7 @@ export function StackFallback({ className = '' }) {
           className="absolute top-1/2 left-1/2 w-[34%] max-w-[13rem] rounded-[1.4rem] bg-ink p-1.5 shadow-[0_30px_50px_-20px_rgba(0,0,0,0.5)]"
           style={{ transform: `translate(-50%, -50%) translateX(${(i - 1) * 46}%) rotateY(${-18 + i * 4}deg) rotateZ(${(i - 1) * 6}deg) translateZ(${i * 30}px)`, zIndex: i }}
         >
-          <img src={img.src} width={img.width} height={img.height} alt="" loading="lazy" decoding="async" fetchPriority="low" className="block aspect-[9/19.5] w-full rounded-[1.1rem] object-cover object-top" />
+          <img src={img.src} width={img.width} height={img.height} alt="" loading="eager" decoding="async" fetchPriority="high" className="block aspect-[9/19.5] w-full rounded-[1.1rem] object-cover object-top" />
         </div>
       ))}
     </div>
@@ -56,7 +57,7 @@ function quadMatrix(q) {
 const MATRIX = quadMatrix(QUAD)
 
 const shots = [
-  { src: screens.pprs.home.src, alt: '' },
+  { src: pprsHero, alt: '' },
   ...projects.filter((p) => p.image && p.id !== 'pprs').map((p) => ({ src: p.image.desktop.src, alt: '' })),
 ]
 
@@ -123,12 +124,13 @@ function PhotoLaptop({ heroRef }) {
                 alt=""
                 decoding="async"
                 loading={i === 0 ? 'eager' : 'lazy'}
+                fetchPriority={i === 0 ? 'high' : 'low'}
                 className="absolute inset-0 size-full object-cover object-top transition-opacity duration-700"
                 style={{ opacity: i === idx ? 1 : 0 }}
               />
             ))}
           </div>
-          <img src={heroLaptop} alt="" width={IMG_W} height={IMG_H} decoding="async" className="absolute inset-0 size-full select-none [filter:drop-shadow(0_40px_50px_rgba(0,0,0,0.25))]" draggable={false} />
+          <img src={heroLaptop} alt="" width={IMG_W} height={IMG_H} decoding="async" fetchPriority="high" className="absolute inset-0 size-full select-none [filter:drop-shadow(0_40px_50px_rgba(0,0,0,0.25))]" draggable={false} />
         </div>
       </div>
     </div>
