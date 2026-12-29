@@ -2,6 +2,8 @@
 // Link status verified 2026-11-14 (see TODO.md). A `null` link hides its button.
 import pprsDesktop from '../assets/projects/pprs-desktop.webp'
 import pprsMobile from '../assets/projects/pprs-mobile.webp'
+import planoDesktop from '../assets/projects/plano-desktop.webp'
+import planoMobile from '../assets/projects/plano-mobile.webp'
 import pizzaDesktop from '../assets/projects/pizza-desktop.webp'
 import pizzaMobile from '../assets/projects/pizza-mobile.webp'
 import marinasDesktop from '../assets/projects/marinas-desktop.webp'
@@ -18,6 +20,29 @@ const shot = (desktop, mobile, alt) => ({
 })
 
 export const projects = [
+  {
+    id: 'plano',
+    group: 'fullstack',
+    name: 'Plano Workflow Tracker',
+    category: 'Full Stack Workflow Management Application.',
+    description:
+      'A team workflow tracking application designed to assign tasks, track progress across statuses, and keep teams aligned from assignment to completion.',
+    featuresLabel: 'Features',
+    features: [
+      'Employee ID authentication.',
+      'Role-based team members (Admin, Owner, Team Lead).',
+      'Task workflow tracking (To do, In progress, Done).',
+      'Weekly task completion statistics.',
+      'Progress and impact overview cards.',
+      'Team sync and member management.',
+      'Light and dark theme toggle.',
+      'Responsive desktop and mobile design.',
+    ],
+    stack: ['Next.js', 'React.js', 'Tailwind CSS', 'Vercel'],
+    github: null,
+    live: 'https://plano-zzfe.vercel.app/dashboard',
+    image: shot(planoDesktop, planoMobile, 'Screenshot of the Plano Workflow Tracker sign-in screen and workspace overview showing team members, task completion statistics, impact summary, and workflow stages'),
+  },
   {
     id: 'pprs',
     group: 'fullstack',
@@ -67,32 +92,6 @@ export const projects = [
     // <title>Pizza Palace</title>. The Render backend API URL is intentionally NOT used.
     live: 'https://pizza-eosin-six.vercel.app',
     image: shot(pizzaDesktop, pizzaMobile, 'Screenshot of the Pizza Palace ordering app home page with a pizza hero image and Order Now button'),
-  },
-  {
-    id: 'watertank',
-    group: 'fullstack',
-    name: 'Water Tank Cleaning Management System',
-    category: 'Full Stack MERN Application.',
-    description:
-      'A service management application designed to simplify water tank cleaning bookings, staff assignments, and service tracking.',
-    featuresLabel: 'Features',
-    features: [
-      'Customer booking system.',
-      'Admin dashboard.',
-      'Staff dashboard.',
-      'Booking management.',
-      'Staff assignment.',
-      'Role-based access control.',
-      'Service progress tracking.',
-      'Before-and-after image management.',
-    ],
-    workflow: ['PENDING', 'CONFIRMED', 'ASSIGNED', 'TEAM ON THE WAY', 'ARRIVED', 'CLEANING IN PROGRESS', 'COMPLETED / CANCELLED'],
-    roles: ['CUSTOMER', 'ADMIN', 'STAFF'],
-    stack: ['MongoDB', 'Express.js', 'React.js', 'Node.js', 'Tailwind CSS'],
-    github: null, // TODO: add the Water Tank Cleaning repository URL (no matching repo found on github.com/praveen-analyze)
-    githubProfile: 'https://github.com/praveen-analyze',
-    live: null, // TODO: add live URL if deployed
-    image: null, // no live site: rendered as a labelled CSS "Interface preview"
   },
   {
     id: 'marinas',

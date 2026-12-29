@@ -1,4 +1,4 @@
-import { siVite } from 'simple-icons'
+import { siNextdotjs, siVercel, siVite } from 'simple-icons'
 import { PenTool } from 'lucide-react'
 import { techGroups } from '../../data/technologies'
 import { TechIcon } from './Icons'
@@ -13,6 +13,8 @@ const alias = {
   SEO: 'SEO Fundamentals',
 }
 const extra = {
+  'Next.js': { icon: siNextdotjs, color: '#111111' },
+  Vercel: { icon: siVercel, color: '#111111' },
   Vite: { icon: siVite, color: '#9135FF' },
   'UI/UX': { Glyph: PenTool, color: '#6D28D9' },
 }

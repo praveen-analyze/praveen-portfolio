@@ -31,7 +31,7 @@ export default function TechStack() {
   )
 
   const tilt = (e) => {
-    if (!matches(MQ.desktop)) return
+    if (!matches(MQ.motion)) return
     const el = e.currentTarget
     const r = el.getBoundingClientRect()
     el.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width - 0.5) * 24).toFixed(1)}deg`)
@@ -76,6 +76,8 @@ export default function TechStack() {
                 tabIndex={0}
                 onPointerMove={tilt}
                 onPointerLeave={untilt}
+                onPointerUp={untilt}
+                onPointerCancel={untilt}
                 aria-label={`${t.name}: ${t.desc} (${t.group})`}
                 className={`group relative aspect-square rounded-[var(--radius-sm)] bg-paper outline-none transition-[opacity,filter] duration-500 [perspective:600px] focus-visible:ring-2 focus-visible:ring-accent ${dim ? 'opacity-20 grayscale' : ''}`}
                 style={{ '--brand': t.color === '#F5F5F5' ? '#111111' : t.color === '#B7FF5A' ? '#6D28D9' : t.color }}

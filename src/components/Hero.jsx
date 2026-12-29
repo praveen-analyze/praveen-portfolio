@@ -43,9 +43,35 @@ export default function Hero({ entered }) {
         return () => split.revert()
       })
 
-      // Supporting copy is the mobile LCP element: only animate it on desktop, where the preloader already covers load.
+      // Supporting copy is the mobile LCP element: only fade it on desktop, where the preloader already covers load.
       mm.add(MQ.desktop, () => {
         gsap.from(q('[data-hero-sub] > *'), { autoAlpha: 0, y: 24, duration: 1, stagger: 0.08, delay: 0.55 })
+      })
+
+      // Mobile / touch: keep supporting copy and phone fan painted for LCP, while giving them crisp motion + scroll parallax.
+      mm.add(MQ.light, () => {
+        gsap.from(q('[data-hero-sub] > *'), { y: 18, duration: 0.9, stagger: 0.06, delay: 0.25, clearProps: 'transform' })
+        const fan = root.current?.querySelector('.page > [data-fallback="shots"]')
+        if (fan) {
+          gsap.fromTo(fan, { y: 36 }, { y: 0, duration: 1.1, ease: 'expo.out', delay: 0.15 })
+          gsap.fromTo(
+            fan,
+            { yPercent: 0, scale: 1 },
+            {
+              yPercent: -14,
+              scale: 1.04,
+              ease: 'none',
+              scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+            },
+          )
+        }
+        gsap.to(h1.current, {
+          yPercent: 10,
+          scale: 0.92,
+          transformOrigin: 'left top',
+          ease: 'none',
+          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+        })
       })
 
       // Hero → About: the heading scales down and drifts sideways (scrubbed).

@@ -30,17 +30,23 @@ export default function App() {
   // Re-measure pins and triggers once sections, fonts and images have settled.
   useEffect(() => {
     if (!ready) return undefined
+    let imgTimer = null
     const refresh = () => ScrollTrigger.refresh()
+    const debouncedRefresh = () => {
+      clearTimeout(imgTimer)
+      imgTimer = setTimeout(refresh, 150)
+    }
     const t1 = setTimeout(refresh, 300)
     document.fonts?.ready.then(refresh)
     window.addEventListener('load', refresh)
-    const onImg = (e) => e.target.tagName === 'IMG' && ScrollTrigger.refresh()
+    const onImg = (e) => e.target.tagName === 'IMG' && debouncedRefresh()
     document.addEventListener('load', onImg, true)
     const hash = window.location.hash.slice(1)
     const t2 = hash && hash !== 'home' ? setTimeout(() => scrollToId(hash, { focus: false }), 600) : null
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
+      clearTimeout(imgTimer)
       window.removeEventListener('load', refresh)
       document.removeEventListener('load', onImg, true)
     }

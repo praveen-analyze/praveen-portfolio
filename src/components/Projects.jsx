@@ -8,8 +8,7 @@ import { LaptopFrame, PhoneFrame } from './ui/Devices'
 import StackLogos from './ui/StackLogos'
 import Expander from './ui/Expander'
 import SectionHead from './SectionHead'
-import WaterTankPreview from './WaterTankPreview'
-import { gsap, useGSAP, MQ, rise } from '../motion/gsap'
+import { gsap, useGSAP, MQ } from '../motion/gsap'
 
 const fullstack = projects.filter((p) => p.group === 'fullstack')
 const professional = projects.filter((p) => p.group === 'professional')
@@ -106,8 +105,8 @@ function VisualPPRS({ p }) {
   const home = { ...screens.pprs.home, alt: 'Screenshot of the Municipal Board problem reporting system home page with Report a problem and Track complaint actions' }
   return (
     <div className="relative pr-[16%] pb-[6%]">
-      {/* home page on the main laptop, the Report wizard on a second laptop behind, Track page on the phone */}
-      <LaptopFrame image={s.desktop} className="absolute top-0 right-[6%] w-[52%] opacity-95 [--ry:-10deg]" />
+      {/* home page on the main laptop, the Report wizard on a second laptop behind (desktop), Track page on the phone */}
+      <LaptopFrame image={s.desktop} className="absolute top-0 right-[6%] hidden w-[52%] opacity-95 [--ry:-10deg] lg:block" />
       <LaptopFrame image={home} className="relative mt-[14%] w-[84%]" />
       <PhoneFrame image={s.mobile} className="absolute right-0 bottom-0 w-[22%] min-w-[6.5rem]" />
     </div>
@@ -116,21 +115,27 @@ function VisualPPRS({ p }) {
 function VisualPizza({ p }) {
   const s = shotsFor(p)
   return (
-    <div className="relative pt-[6%] pl-[26%]">
+    <div className="relative pt-[6%] pb-16 pl-[26%] min-[370px]:pb-7 sm:pb-8 md:pb-10 lg:pt-[4%] lg:pb-[4%] lg:pl-[20%]">
       <LaptopFrame image={s.desktop} className="[--ry:-8deg]" />
-      <PhoneFrame image={s.mobile} className="absolute top-0 left-[2%] w-[30%] min-w-[8rem]" />
+      <PhoneFrame image={s.mobile} className="absolute top-0 left-[2%] w-[28%] min-w-[6.5rem] lg:top-auto lg:bottom-0 lg:w-[24%] lg:min-w-[8rem]" />
     </div>
   )
 }
-function VisualWater({ p }) {
-  return <WaterTankPreview project={p} />
+function VisualPlano({ p }) {
+  const s = shotsFor(p)
+  return (
+    <div className="relative pt-[6%] pr-[14%] pb-[6%] lg:pt-0">
+      <LaptopFrame image={s.desktop} className="[--ry:8deg]" eager />
+      <PhoneFrame image={s.mobile} className="absolute right-0 bottom-0 w-[22%] min-w-[6.5rem] [--ry:-6deg]" />
+    </div>
+  )
 }
 function VisualMarinas({ p }) {
   const s = shotsFor(p)
   return (
-    <div className="relative">
+    <div className="relative pb-6 lg:pb-0">
       <LaptopFrame image={s.desktop} className="[--rx:4deg] [--ry:10deg]" />
-      <PhoneFrame image={s.mobile} className="absolute -bottom-6 left-0 w-[20%] min-w-[6.5rem]" />
+      <PhoneFrame image={s.mobile} className="absolute bottom-0 left-0 w-[20%] min-w-[6.5rem] lg:-bottom-6" />
     </div>
   )
 }
@@ -144,20 +149,20 @@ function VisualZG({ p }) {
     </div>
   )
 }
-const visuals = { pprs: VisualPPRS, pizza: VisualPizza, watertank: VisualWater, marinas: VisualMarinas, zerogravity: VisualZG }
+const visuals = { plano: VisualPlano, pprs: VisualPPRS, pizza: VisualPizza, marinas: VisualMarinas, zerogravity: VisualZG }
 
 /* Full-stack panels: the visual dominates (≈ 8 of 12 columns), copy alternates sides. */
 function Panel({ p, i }) {
   const Visual = visuals[p.id]
   const flip = i % 2 === 1
   return (
-    <article data-panel aria-labelledby={`project-${p.id}`} className="bg-ink lg:absolute lg:inset-0 lg:flex lg:items-center lg:pt-16">
-      <div data-panel-inner className="page grid w-full items-center gap-10 border-t border-rule-inv pt-10 lg:grid-cols-12 lg:gap-12 lg:border-t-0 lg:pt-0">
+    <article data-panel aria-labelledby={`project-${p.id}`} className="bg-ink motion-safe:absolute motion-safe:inset-0 motion-safe:flex motion-safe:items-center motion-safe:pt-14 lg:motion-safe:pt-16">
+      <div data-panel-inner className="page grid w-full items-center gap-6 border-t border-rule-inv pt-10 motion-safe:border-t-0 motion-safe:pt-0 lg:grid-cols-12 lg:gap-12">
         <div data-media className={`lg:col-span-8 ${flip ? 'lg:order-2' : ''}`}>
           <Visual p={p} />
         </div>
         <div className={`lg:col-span-4 ${flip ? 'lg:order-1' : ''}`}>
-          <Copy p={p} n={i + 1} giant="text-[clamp(2.5rem,4.4vw,4.75rem)]" />
+          <Copy p={p} n={i + 1} giant="text-[clamp(2rem,4.4vw,4.75rem)]" />
         </div>
       </div>
     </article>
@@ -192,8 +197,8 @@ export default function Projects() {
       const q = gsap.utils.selector(root)
       const mm = gsap.matchMedia()
 
-      // Desktop: pinned stacking panels for the three full-stack projects.
-      mm.add(MQ.desktop, () => {
+      // Pinned stacking panels + row reveals on desktop and mobile (when motion is allowed).
+      mm.add(MQ.motion, () => {
         const panels = q('[data-panel]')
         gsap.set(panels.slice(1), { yPercent: 100 })
         const tl = gsap.timeline({
@@ -210,7 +215,7 @@ export default function Projects() {
         })
         tl.to({}, { duration: 0.3 })
         const first = panels[0]
-        gsap.fromTo(first.querySelector('[data-media]'), { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: stack.current, start: 'top 75%' } })
+        gsap.fromTo(first.querySelector('[data-media]'), { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'expo.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: stack.current, start: 'top 75%' } })
         gsap.fromTo(first.querySelector('[data-title]'), { xPercent: 20, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 1.2, scrollTrigger: { trigger: stack.current, start: 'top 60%' } })
 
         // rows: media wipes in from the side, title slides the other way, gentle parallax
@@ -219,10 +224,6 @@ export default function Projects() {
           gsap.fromTo(row.querySelector('[data-title]'), { xPercent: i % 2 ? -14 : 14, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 1.3, scrollTrigger: { trigger: row, start: 'top 65%' } })
           gsap.fromTo(row.querySelector('[data-media]'), { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true } })
         })
-      })
-
-      mm.add(MQ.light, () => {
-        q('[data-panel], [data-row]').forEach((el) => rise(el.querySelectorAll('[data-media], [data-title]'), { trigger: el, start: 'top 85%' }))
       })
     },
     { scope: root },
@@ -240,7 +241,7 @@ export default function Projects() {
         </h3>
       </div>
 
-      <div ref={stack} className="relative mt-8 flex flex-col gap-20 lg:mt-0 lg:block lg:h-[100svh] lg:overflow-hidden">
+      <div ref={stack} className="relative mt-8 flex flex-col gap-20 motion-safe:mt-0 motion-safe:block motion-safe:h-[100svh] motion-safe:overflow-hidden">
         {fullstack.map((p, i) => (
           <Panel key={p.id} p={p} i={i} />
         ))}

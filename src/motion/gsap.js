@@ -11,11 +11,12 @@ gsap.defaults({ ease: 'expo.out', duration: 1.1 })
 ScrollTrigger.config({ ignoreMobileResize: true })
 // If a reveal's trigger is created when the page is already scrolled past it (deep links,
 // nav jumps while sections are still mounting), finish the reveal instead of leaving content hidden.
+// Never snap triggers that are currently active/playing (e.g. when lazy images trigger a refresh mid-scroll on mobile).
 ScrollTrigger.defaults({ toggleActions: 'play complete none none' })
 ScrollTrigger.addEventListener('refresh', () => {
   ScrollTrigger.getAll().forEach((st) => {
     if (st.vars.scrub || st.vars.pin || !st.animation) return
-    if (st.scroll() > st.start && st.animation.progress() < 1) st.animation.progress(1)
+    if (st.scroll() > st.end && !st.animation.isActive() && st.animation.progress() < 1) st.animation.progress(1)
   })
 })
 
